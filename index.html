@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>机房活动室 - 棋类 / 益智 / 学习</title>
+<style>
+  :root{--bg:#eef2f7;--card:#fff;--ink:#1f2937;--sub:#6b7280;--line:#dde3ec;--red:#c0392b;--blue:#2563eb}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+  .wrap{width:100%;max-width:720px;text-align:center}
+  h1{font-size:26px;font-weight:600;letter-spacing:2px;margin-bottom:6px}
+  .sub{color:var(--sub);font-size:14px;margin-bottom:32px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+  .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 20px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+  .card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+  .mark{width:72px;height:72px;margin:0 auto 16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600;color:#fff}
+  .mark.xq{background:var(--red)}
+  .mark.wz{background:var(--blue)}
+  .name{font-size:19px;font-weight:600;margin-bottom:8px}
+  .desc{color:var(--sub);font-size:13px;line-height:1.7}
+  .foot{margin-top:28px;color:var(--sub);font-size:12px}
+  .helplink{display:inline-flex;align-items:center;gap:8px;margin:-16px 0 30px;background:#fff;border:1px solid #cddcf5;border-radius:24px;padding:9px 22px;font-size:14px;color:var(--blue);text-decoration:none;transition:background .15s,border-color .15s}
+  .helplink:hover{background:#f0f5ff;border-color:#a9c4ef}
+  .helplink b{font-weight:600}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>机房活动室</h1>
+    <p class="sub">棋类 · 益智 · 学习，打开即玩 · 无需安装</p>
+    <a class="helplink" href="help.html"><b>不会玩？</b>点这里看玩法说明 →</a>
+    <div class="grid">
+      <a class="card" href="xiangqi/">
+        <div class="mark xq">棋</div>
+        <div class="name">中国象棋</div>
+        <div class="desc">人机对战 · 多档难度<br>袖手观棋 · 登山问道</div>
+      </a>
+      <a class="card" href="gomoku/">
+        <div class="mark wz">五</div>
+        <div class="name">五子棋</div>
+        <div class="desc">小学版 · 人机六档难度<br>入门到宗师，本机双人也能下</div>
+      </a>
+      <a class="card" href="gomoku/?v=middle">
+        <div class="mark" style="background:#b91c1c">挑</div>
+        <div class="name">五子棋 · 挑战版</div>
+        <div class="desc">初中用 · 高级以上五档<br>最高「挑战」＝职业引擎 Rapfi，电脑先手</div>
+      </a>
+      <a class="card" href="games/">
+        <div class="mark" style="background:#0891b2">益</div>
+        <div class="name">益智游戏</div>
+        <div class="desc">16 款动脑游戏<br>数独 · 2048 · 推箱子 · 汉诺塔</div>
+      </a>
+      <a class="card" href="learn/">
+        <div class="mark" style="background:#0f766e">学</div>
+        <div class="name">学习专区</div>
+        <div class="desc">键盘打字 · 小学口算 · 元素周期表<br>带讲解、错题本和进度记录</div>
+      </a>
+      <a class="card" href="xiangqi-games/">
+        <div class="mark" style="background:#b45309">局</div>
+        <div class="name">象棋名局复盘</div>
+        <div class="desc">68 局大师经典对局<br>逐手回放 · 点击跳转看棋谱</div>
+      </a>
+    </div>
+    <p class="foot">棋类 · 益智 · 学习专区　·　打开即玩，无需安装</p>
+  </div>
+  <script>
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.getRegistrations().then(function(rs){
+        rs.forEach(function(r){r.unregister()});
+      });
+    }
+  </script>
+</body>
+</html>
