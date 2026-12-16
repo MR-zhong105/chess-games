@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#FFFFFF"/>
+    <meta name="description" content="一款中国象棋游戏，支持AI对战、多种难度选择、让子模式、无需下载、畅享模式、点开即玩">
+    <meta name="keywords" content="思源,思源象棋,象棋,中国象棋,象棋游戏,游戏,在线象棋,中国象棋AI,象棋对战,象棋点开即玩,象棋点击即玩,xiangqi,xiangqiai,ai,chess,chinese chess,online">
+    <meta name="author" content="taadis">
+    <meta name="baidu-site-verification" content="codeva-xyx58aOdGJ" />
+    <meta name="google-site-verification" content="cYHzx9fJccQ9PmKQzpDsqDdSMgN0a-NTizBZD6JbH5Y" />
+    <title>思源象棋 - 对战中国象棋AI 畅享模式点开即玩</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <script type="module" crossorigin src="assets/main-BpkAEcla.js"></script>
+    <link rel="modulepreload" crossorigin href="assets/vendor-qrcode-Bd2bRHA1.js">
+    <link rel="stylesheet" crossorigin href="assets/vendor-qrcode-BOdi6PvP.css">
+    <link rel="stylesheet" crossorigin href="assets/main-8UashleG.css">
+  <link rel="manifest" href="manifest.webmanifest">
+    <style>
+      html,body{margin:0;padding:0}
+      .screen-game #container,.puzzle-board-column,#game .board-box{
+        max-width:min(521px,calc((100vh - 150px) * 0.903))!important;
+        width:min(100%,521px,calc((100vh - 150px) * 0.903))!important;
+        height:auto!important;
+        aspect-ratio:521/577!important;
+        margin:0 auto!important;
+      }
+      .game-wrap{align-items:flex-start!important;padding-top:8px!important}
+      .screen-game{padding-top:4px!important}
+      .qr-box,.donate-entry,.home-footer{display:none!important}
+    </style>
+    <script>
+      (function(){
+        function fit(){
+          var vh=window.innerHeight||document.documentElement.clientHeight;
+          var vw=window.innerWidth||document.documentElement.clientWidth;
+          var maxW=Math.min(521,Math.floor((vh-150)*0.903),vw-40);
+          var els=document.querySelectorAll('#container,.puzzle-board-column');
+          for(var i=0;i<els.length;i++){
+            var el=els[i];
+            if(el.offsetParent===null)continue;
+            if(maxW>200){
+              el.style.width=maxW+'px';
+              el.style.maxWidth=maxW+'px';
+              el.style.height='auto';
+              el.style.margin='0 auto';
+            }
+          }
+        }
+        window.addEventListener('load',function(){fit();setTimeout(fit,300);setTimeout(fit,1200)});
+        window.addEventListener('resize',fit);
+        window.addEventListener('hashchange',function(){setTimeout(fit,150);setTimeout(fit,600)});
+        if(window.MutationObserver){
+          var mo=new MutationObserver(function(){fit()});
+          mo.observe(document.body,{childList:true,subtree:true});
+          setTimeout(function(){mo.disconnect()},8000);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

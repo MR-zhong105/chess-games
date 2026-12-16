@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>象棋名局复盘 - 机房活动室</title>
+<style>
+  :root{--bg:#eef2f7;--card:#fff;--ink:#1f2937;--sub:#6b7280;--line:#dde3ec;--blue:#2563eb;--red:#c0392b;--black:#222}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;padding:20px}
+  .wrap{max-width:1180px;margin:0 auto}
+  h1{font-size:24px;font-weight:600;letter-spacing:2px;margin-bottom:4px}
+  .sub{color:var(--sub);font-size:13px;margin-bottom:18px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .back{color:var(--blue);text-decoration:none;font-size:13px}
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:18px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+  /* 侧栏对局列表 */
+  .side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;max-height:720px}
+  .side input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;outline:none}
+  .side input:focus{border-color:var(--blue)}
+  .list{overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+  .item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;transition:all .12s}
+  .item:hover{border-color:#a9c4ef}
+  .item.active{border-color:var(--blue);background:#eef4ff}
+  .item .t{font-size:13.5px;font-weight:600;line-height:1.45}
+  .item .m{font-size:12px;color:var(--sub);margin-top:3px}
+  .tag{display:inline-block;font-size:11px;border-radius:8px;padding:1px 8px;margin-left:4px}
+  .tag.r{color:var(--red)} .tag.b{color:var(--black)} .tag.d{color:var(--sub)}
+
+  /* 主区 */
+  .main{display:flex;flex-direction:column;gap:16px}
+  .info{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .info h2{font-size:18px;font-weight:600;margin-bottom:6px}
+  .info .meta{font-size:12.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:14px}
+  .info .meta a{color:var(--blue)}
+  .result{font-size:12.5px;border:1px solid var(--line);border-radius:10px;padding:2px 10px}
+
+  .board-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;justify-content:center}
+  .board{width:min(520px,100%);aspect-ratio:9/10;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(10,1fr);background:#f3e2c0;border:1px solid #c9a86a;border-radius:10px;position:relative}
+  .sq{position:relative;display:flex;align-items:center;justify-content:center}
+  .sq::before,.sq::after{content:"";position:absolute;background:#c9a86a}
+  .sq::before{left:0;right:0;top:50%;height:1px}
+  .sq::after{top:0;bottom:0;left:50%;width:1px}
+  /* 河界两行之间断开竖线由棋盘底色表现，棋子叠加在上层 */
+  .piece{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,2.6vw,22px);font-weight:700;user-select:none;box-shadow:0 2px 4px rgba(0,0,0,.25);position:relative;z-index:2}
+  .piece.r{background:#fff7f5;color:var(--red);border:2px solid var(--red)}
+  .piece.b{background:#f4f4f4;color:var(--black);border:2px solid var(--black)}
+  .last{outline:2px solid #f59e0b;outline-offset:-2px}
+  .river{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;justify-content:space-around;font-size:15px;letter-spacing:14px;color:#8a6d3b;pointer-events:none;z-index:1;font-weight:700}
+
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+  .controls button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-size:13.5px;cursor:pointer;color:var(--ink)}
+  .controls button:hover{border-color:var(--blue);color:var(--blue)}
+  .controls button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .controls .pos{font-size:13px;color:var(--sub);min-width:96px;text-align:center}
+
+  .moves-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+  .moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 18px;max-height:220px;overflow-y:auto}
+  .mv{display:flex;gap:8px;font-size:13px;padding:3px 6px;border-radius:8px;cursor:pointer}
+  .mv:hover{background:#f1f5fb}
+  .mv.cur{background:#eef4ff}
+  .mv .no{color:var(--sub);width:26px}
+  .mv .w{flex:1}
+  .mv .b{flex:1}
+  .foot{margin-top:18px;color:var(--sub);font-size:12px;text-align:center}
+  .foot a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>象棋名局复盘</h1>
+      <p class="sub">收录大师经典对局 68 局，可逐手回放、跳转查看；全部离线运行。</p>
+    </div>
+    <a class="back" href="../">返回首页</a>
+  </div>
+
+  <div class="layout">
+    <aside class="side">
+      <input id="q" type="text" placeholder="搜索棋手，如：胡荣华 / 吕钦">
+      <div class="list" id="list"></div>
+    </aside>
+
+    <section class="main">
+      <div class="info">
+        <h2 id="title">—</h2>
+        <div class="meta">
+          <span id="res" class="result"></span>
+          <span id="date"></span>
+          <span id="event"></span>
+          <span id="src"></span>
+        </div>
+      </div>
+
+      <div class="board-card">
+        <div class="board" id="board">
+          <div class="river"><span>楚 河</span><span>汉 界</span></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="first">⏮ 开局</button>
+        <button id="prev">◀ 上一步</button>
+        <button id="play" class="primary">▶ 自动</button>
+        <button id="next">下一步 ▶</button>
+        <button id="last">末步 ⏭</button>
+        <span class="pos" id="pos"></span>
+      </div>
+
+      <div class="moves-card">
+        <div class="moves" id="moves"></div>
+      </div>
+    </section>
+  </div>
+
+  <p class="foot">棋谱来源：danielttran/PlayGround《Ingenious Xiangqi Games》（ICCS 记谱）</p>
+</div>
+
+<script src="games-data.js"></script>
+<script>
+(function(){
+  var GAMES = window.GAMES || [];
+  var FILE = "abcdefghi";
+  var NAME = {
+    r:{R:'车',N:'马',B:'相',A:'仕',K:'帅',C:'炮',P:'兵'},
+    b:{R:'车',N:'马',B:'象',A:'士',K:'将',C:'炮',P:'卒'}
+  };
+
+  var state = { idx:0, cur:0, board:null, timer:null, lastFrom:null, lastTo:null };
+
+  function coord(mv){
+    return { f:{c:FILE.indexOf(mv[0]), r:Number(mv[1])}, t:{c:FILE.indexOf(mv[2]), r:Number(mv[3])} };
+  }
+
+  function initBoard(){
+    var b = Array.from({length:10}, function(){return Array(9).fill(null);});
+    function put(r,c,side,type){ b[r][c]={side:side,type:type}; }
+    // 黑方（行 9 / 7 / 6）
+    ['R','N','B','A','K','A','B','N','R'].forEach(function(t,c){put(9,c,'b',t);});
+    put(7,1,'b','C'); put(7,7,'b','C');
+    [0,2,4,6,8].forEach(function(c){put(6,c,'b','P');});
+    // 红方（行 0 / 2 / 3）
+    ['R','N','B','A','K','A','B','N','R'].forEach(function(t,c){put(0,c,'r',t);});
+    put(2,1,'r','C'); put(2,7,'r','C');
+    [0,2,4,6,8].forEach(function(c){put(3,c,'r','P');});
+    return b;
+  }
+
+  function applyN(n){
+    state.board = initBoard();
+    state.lastFrom = state.lastTo = null;
+    var g = GAMES[state.idx];
+    for(var i=0;i<n;i++){
+      var mv = g.moves[i];
+      var co = coord(mv);
+      var piece = state.board[co.f.r][co.f.c];
+      state.board[co.f.r][co.f.c] = null;
+      state.board[co.t.r][co.t.c] = piece;
+      state.lastFrom = co.f; state.lastTo = co.t;
+    }
+    state.cur = n;
+    render();
+  }
+
+  function render(){
+    var board = state.board, el = document.getElementById('board');
+    // 清掉旧棋子（保留河界节点）
+    el.querySelectorAll('.piece').forEach(function(p){p.remove();});
+    for(var vr=0;vr<10;vr++){
+      for(var vc=0;vc<9;vc++){
+        var r = 9 - vr; // 视觉顶部=黑方行9
+        var sqEl = el.children[vr*9+vc+1]; // 第0个子节点是 river
+        if(!sqEl) continue;
+        var p = board[r][vc];
+        sqEl.classList.remove('last');
+        if(p){
+          var d = document.createElement('div');
+          d.className = 'piece '+(p.side==='r'?'r':'b');
+          d.textContent = NAME[p.side][p.type];
+          var isLast = state.lastTo && state.lastTo.r===r && state.lastTo.c===vc;
+          if(isLast) d.classList.add('last');
+          sqEl.appendChild(d);
+        }
+      }
+    }
+    var g = GAMES[state.idx];
+    document.getElementById('pos').textContent = state.cur+' / '+g.moves.length+' 手';
+    renderMoves();
+  }
+
+  function renderMoves(){
+    var g = GAMES[state.idx], box = document.getElementById('moves');
+    box.innerHTML = '';
+    for(var i=0;i<g.moves.length;i+=2){
+      var row = document.createElement('div');
+      row.className = 'mv';
+      var no = document.createElement('span'); no.className='no'; no.textContent=(i/2+1)+'.';
+      var w = document.createElement('span'); w.className='w'; w.textContent=g.moves[i];
+      var b = document.createElement('span'); b.className='b'; b.textContent=g.moves[i+1]||'';
+      row.appendChild(no); row.appendChild(w); row.appendChild(b);
+      (function(turn){
+        row.onclick=function(){stopPlay();applyN(turn);};
+      })(i+1);
+      if(state.cur===i+1 || (state.cur===i+2 && g.moves[i+1])) row.classList.add('cur');
+      box.appendChild(row);
+    }
+  }
+
+  function loadGame(i){
+    stopPlay();
+    state.idx = i;
+    var g = GAMES[i];
+    document.getElementById('title').textContent = g.red + ' 先  ' + g.black;
+    document.getElementById('res').textContent = resultText(g.result);
+    document.getElementById('date').textContent = g.date ? '日期：'+g.date : '';
+    document.getElementById('event').textContent = g.event && g.event!=='100 Ingenious Xiangqi Games' ? '赛事：'+g.event : '';
+    document.getElementById('src').innerHTML = g.source ? '出处：<a href="'+g.source+'" target="_blank" rel="noopener">链接</a>' : '';
+    applyN(0);
+    renderList();
+  }
+
+  function resultText(r){
+    if(r==='1-0') return '红方胜（'+GAMES[state.idx].red+'）';
+    if(r==='0-1') return '黑方胜（'+GAMES[state.idx].black+'）';
+    if(r==='1/2-1/2') return '和棋';
+    return r;
+  }
+
+  function renderList(){
+    var q = document.getElementById('q').value.trim().toLowerCase();
+    var box = document.getElementById('list');
+    box.innerHTML = '';
+    GAMES.forEach(function(g,i){
+      if(q && (g.red+g.black).toLowerCase().indexOf(q)<0) return;
+      var it = document.createElement('div');
+      it.className = 'item'+(i===state.idx?' active':'');
+      var tag = g.result==='1-0'?'<span class="tag r">红胜</span>':g.result==='0-1'?'<span class="tag b">黑胜</span>':'<span class="tag d">和</span>';
+      it.innerHTML = '<div class="t">'+esc(g.red)+' vs '+esc(g.black)+tag+'</div>'+
+        '<div class="m">'+g.moves.length+' 手'+(g.date?' · '+g.date:'')+'</div>';
+      it.onclick=function(){loadGame(i);};
+      box.appendChild(it);
+    });
+  }
+
+  function esc(s){return String(s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+
+  function step(d){
+    var g = GAMES[state.idx];
+    var n = Math.max(0, Math.min(g.moves.length, state.cur+d));
+    applyN(n);
+  }
+  function stopPlay(){ if(state.timer){clearInterval(state.timer);state.timer=null;} document.getElementById('play').textContent='▶ 自动'; }
+  function togglePlay(){
+    if(state.timer){stopPlay();return;}
+    var g=GAMES[state.idx];
+    if(state.cur>=g.moves.length) applyN(0);
+    document.getElementById('play').textContent='⏸ 暂停';
+    state.timer=setInterval(function(){
+      if(state.cur>=g.moves.length){stopPlay();return;}
+      step(1);
+    },900);
+  }
+
+  document.getElementById('first').onclick=function(){stopPlay();applyN(0);};
+  document.getElementById('prev').onclick=function(){stopPlay();step(-1);};
+  document.getElementById('next').onclick=function(){stopPlay();step(1);};
+  document.getElementById('last').onclick=function(){stopPlay();applyN(GAMES[state.idx].moves.length);};
+  document.getElementById('play').onclick=togglePlay;
+  document.getElementById('q').addEventListener('input',renderList);
+
+  // 初始构建 10×9 空格
+  var boardEl=document.getElementById('board');
+  for(var i=0;i<90;i++){var sq=document.createElement('div');sq.className='sq';boardEl.appendChild(sq);}
+  loadGame(0);
+})();
+</script>
+</body>
+</html>

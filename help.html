@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>玩法说明 - 棋类活动室</title>
+<style>
+  :root{--bg:#eef2f7;--card:#fff;--ink:#1f2937;--sub:#6b7280;--line:#dde3ec;--red:#c0392b;--blue:#2563eb;--cyan:#0891b2;--warm:#b45309;--green:#15803d}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;line-height:1.75;padding:28px 16px 60px}
+  .wrap{max-width:960px;margin:0 auto}
+
+  header{text-align:center;margin-bottom:22px}
+  header h1{font-size:27px;font-weight:600;letter-spacing:2px}
+  header .sub{color:var(--sub);font-size:14px;margin-top:6px}
+
+  .nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0 30px}
+  .nav a{background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 18px;font-size:14px;color:var(--ink);text-decoration:none}
+  .nav a:hover{border-color:#b8c4d6;background:#f7f9fc}
+
+  h2{font-size:20px;margin:38px 0 4px;padding-left:12px;border-left:4px solid var(--ink)}
+  h2 .hint{font-size:13px;font-weight:400;color:var(--sub);margin-left:10px}
+  h3{font-size:15px;color:var(--sub);font-weight:600;margin:24px 0 10px;letter-spacing:1px}
+
+  .g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+  .gh{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .dot{width:38px;height:38px;flex:0 0 38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:600}
+  .gn{font-size:17px;font-weight:600}
+  .go{margin-left:auto;font-size:13px;color:var(--blue);text-decoration:none;border:1px solid #cddcf5;border-radius:14px;padding:4px 14px}
+  .go:hover{background:#f0f5ff}
+  .row{display:flex;gap:10px;font-size:14.5px;margin-bottom:7px}
+  .k{flex:0 0 70px;color:var(--sub);font-size:13px;padding-top:1px;white-space:nowrap}
+  .v{flex:1}
+  .v b{font-weight:600}
+  .tip{background:#f8fafc;border-left:3px solid #cbd5e1;border-radius:0 6px 6px 0;padding:8px 12px;font-size:14px;color:#475569;margin-top:9px}
+
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0 4px;background:#fff}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left}
+  th{background:#f6f8fb;font-weight:600;font-size:13.5px;color:#374151}
+  td:first-child{font-weight:600;width:110px;text-align:center;color:var(--red)}
+
+  .note{background:#fff8e6;border:1px solid #f2dfae;border-radius:12px;padding:16px 20px;font-size:14px;margin-top:12px}
+  .note strong{color:var(--warm)}
+  .note ul{margin:8px 0 0 20px}
+  .note li{margin-bottom:5px}
+
+  footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:46px;padding-top:18px;border-top:1px solid var(--line)}
+  footer a{color:var(--blue);text-decoration:none}
+
+  @media (max-width:600px){
+    body{padding:18px 10px 40px}
+    header h1{font-size:22px}
+    .g{padding:15px 14px}
+    .go{margin-left:0;width:100%;text-align:center}
+    .row{flex-direction:column;gap:2px}
+    .k{flex:none;font-size:12px}
+    td:first-child{width:74px}
+    th,td{padding:7px 8px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>玩法说明</h1>
+  <p class="sub">第一次玩先看这里 · 每个游戏都从「目标—怎么动—怎么赢」三个角度写清楚</p>
+</header>
+
+<div class="nav">
+  <a href="#xiangqi">中国象棋</a>
+  <a href="#gomoku">五子棋</a>
+  <a href="#math">数字与计算</a>
+  <a href="#memory">记忆与反应</a>
+  <a href="#logic">逻辑与规划</a>
+  <a href="#obs">观察与手速</a>
+  <a href="#tips">通用操作</a>
+</div>
+
+<!-- ================= 象棋 ================= -->
+<h2 id="xiangqi">中国象棋<span class="hint">红方先走，两人轮流各走一步</span></h2>
+
+<div class="g">
+  <div class="gh">
+    <div class="dot" style="background:var(--red)">棋</div>
+    <div class="gn">基本规则（不会下棋看这段就够）</div>
+    <a class="go" href="xiangqi/">去玩 →</a>
+  </div>
+  <div class="row"><div class="k">棋盘</div><div class="v">9 条竖线 × 10 条横线，中间那条空白的河把棋盘分成两半。棋子摆在线的<b>交叉点</b>上，不是格子里。</div></div>
+  <div class="row"><div class="k">目标</div><div class="v">把对方的<b>将（帅）</b>逼到无路可走——叫「将死」，就赢了。不用把对方棋子全部吃光。</div></div>
+  <div class="row"><div class="k">走法</div><div class="v">红方先走，然后黑方，一人一步，不能不走，也不能连走两步。</div></div>
+  <div class="row"><div class="k">吃子</div><div class="v">棋子走到对方棋子所在的点，把对方棋子拿掉，占住那个位置。规则允许的走法才能吃。</div></div>
+  <div class="row"><div class="k">将军</div><div class="v">你的棋子下一步能吃到对方将帅，叫「将军」。对方必须马上应对——躲开、垫一个子挡住、或吃掉你这个子。无法应对就是「将死」，你赢了。</div></div>
+  <div class="row"><div class="k">注意</div><div class="v">自己不能送将——不能让局面变成自己的将帅正被对方吃。系统会拦住这种走法。</div></div>
+
+  <h3>七种棋子怎么走（速查表）</h3>
+  <table>
+    <tr><th>棋子</th><th>怎么走</th><th>限制</th></tr>
+    <tr><td>帅 / 将</td><td>横竖走一步</td><td>只能在本方 3×3 的「九宫」里活动，不能出去</td></tr>
+    <tr><td>仕 / 士</td><td>斜着走一步</td><td>同样只能在九宫内活动，是帅的贴身护卫</td></tr>
+    <tr><td>相 / 象</td><td>斜走两格（走「田」字）</td><td>不能过河；「田」字中心那个点有棋子就堵住了（塞象眼），走不了</td></tr>
+    <tr><td>马</td><td>走「日」字：先直一格再斜一格</td><td>直的那一格有棋子就堵腿了（别马腿），走不了</td></tr>
+    <tr><td>车</td><td>横竖走任意格，不能拐弯</td><td>中间不能隔棋子，是威力最大的棋子</td></tr>
+    <tr><td>炮</td><td>不吃子时和车一样横竖走</td><td>吃子必须中间隔<b>一个</b>棋子（当炮架），隔两个也不行</td></tr>
+    <tr><td>兵 / 卒</td><td>向前走一步</td><td>不能后退；过河以后可以左右横走一步，还是一步一步走</td></tr>
+  </table>
+
+  <div class="tip">入门就记住一句：<b>车走直线、马走日、炮要隔子打、兵只往前拱</b>。先学会用「车」，车是最容易上手的棋子。</div>
+</div>
+
+<div class="g">
+  <div class="gh">
+    <div class="dot" style="background:var(--red)">玩</div>
+    <div class="gn">这个网站怎么用</div>
+  </div>
+  <div class="row"><div class="k">袖手观棋</div><div class="v">电脑自己跟自己下，你只管看。适合刚入门，看它怎么走、怎么吃子。</div></div>
+  <div class="row"><div class="k">登山问道</div><div class="v">残局闯关。每个关卡是摆好的一个局面，你要用几步之内赢下来。想不出来可以点提示。</div></div>
+  <div class="row"><div class="k">人机对战</div><div class="v">你下棋，电脑应战。难度可以调，先从最简单的开始。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">点一下自己的棋子（会高亮显示能走的点），再点目标位置就完成一步。点错了就再点一次原来的棋子取消。</div></div>
+</div>
+
+<div class="g">
+  <div class="gh">
+    <div class="dot" style="background:var(--warm)">局</div>
+    <div class="gn">象棋名局复盘</div>
+    <a class="go" href="xiangqi-games/">去看 →</a>
+  </div>
+  <div class="row"><div class="k">是什么</div><div class="v">收录 68 局大师经典对局（胡荣华、吕钦、许银川等），把高手怎么走一步一步摆给你看。</div></div>
+  <div class="row"><div class="k">怎么看</div><div class="v">用「上一步 / 下一步 / 自动」逐手回放，也可以点下方棋谱直接跳到某一步；左边可按棋手搜索。</div></div>
+  <div class="tip">看名局重点学<b>开局怎么抢要道、中局怎么找切入点、杀棋前怎么连将做杀</b>；先看高手怎么布局，再自己上棋盘练。</div>
+</div>
+
+<!-- ================= 五子棋 ================= -->
+<h2 id="gomoku">五子棋<span class="hint">黑棋先走，比象棋简单得多</span></h2>
+
+<div class="g">
+  <div class="gh">
+    <div class="dot" style="background:var(--blue)">五</div>
+    <div class="gn">规则只三条</div>
+    <a class="go" href="gomoku/">去玩 →</a>
+  </div>
+  <div class="row"><div class="k">棋盘</div><div class="v">15×15 的交叉点，棋子下在点上。</div></div>
+  <div class="row"><div class="k">轮流</div><div class="v">黑棋先下，然后白棋，一人一子，落在空白点上，落下的棋子不能移动也不能拿掉。</div></div>
+  <div class="row"><div class="k">赢法</div><div class="v">谁的棋子先<b>横、竖、斜任意方向连成 5 个（或更多）</b>就赢。这个版本没有禁手，黑棋怎么下都行。</div></div>
+  <div class="row"><div class="k">模式</div><div class="v"><b>人机对战</b>：六档难度，从「入门」到「宗师」。<br><b>本机双人</b>：两个同学坐一台电脑，一人黑一人白，轮流点。<br><b>机机对战</b>：电脑自己跟自己下，看着学。</div></div>
+  <div class="row"><div class="k">两套难度</div><div class="v"><b>小学版</b>：六档，默认「中级」，先赢「入门」再说。<br><b>初中挑战版</b>：<a href="gomoku/?v=middle">点这里进</a>，只留「高级 / 大师 / 宗师 / 竞赛 / 挑战」五档，默认「竞赛」，想再狠一点再选「挑战」——那是从 GitHub 拿来的开源职业级引擎 <b>Rapfi</b>（编译成 WebAssembly，单步想 2 秒），而且<b>你执白后行、电脑先手执黑</b>。黑棋先手的便宜归电脑，想赢得多想三步。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">鼠标点交叉点落子。想重来点「新局」。下错了大部分版本有「悔棋」。</div></div>
+  <div class="tip">新手最该记住的两句：<b>①自己的三个子连成一条线时，一定要去堵第四点</b>；<b>②别只想着自己连，先看对方有没有快连成了。</b>这两点做到，就能赢过大多数同学。</div>
+</div>
+
+<!-- ================= 益智：数字与计算 ================= -->
+<h2 id="math">数字与计算<span class="hint">6 款 · 练计算和数感</span></h2>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--cyan)">1</div><div class="gn">2048</div><a class="go" href="games/2048.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">滑动数字方块，让相同的两个数撞在一起合并成两倍，一路合到 <b>2048</b> 就通关。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">按键盘 <b>↑ ↓ ← →</b> 方向键，整盘的方块会朝那个方向挤，能合的自动合。手机上手指滑动也可以。</div></div>
+  <div class="row"><div class="k">为什么难</div><div class="v">每滑一次，空白处会随机冒出一个 2 或 4。格子被塞满、又滑不动，就结束了。</div></div>
+  <div class="tip">最管用的一招：<b>把最大的数固定在一个角（比如左下角）</b>，之后只用两个方向（←和↓）移动，别让大数离开角落。乱按四个方向是新手最常见的死法。</div>
+</div>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--cyan)">2</div><div class="gn">数独</div><a class="go" href="games/sudoku.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">在 9×9 的大格子里填数字，让<b>每一行、每一列、每一个 3×3 小宫</b>里，1 到 9 各出现一次，不重复。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">点一个空格，再按键盘数字 1-9 填进去。方向键移动选中的格子。填错了会标红。三档难度：简单、中等、困难（挖掉的格子多少不同）。</div></div>
+  <div class="tip">入门方法：<b>找「只差一个数」的地方</b>。看某一行已经有 8 个数字，剩下的那个空必定是缺的那个。再往下，看某个数字在宫、行、列里只能放在一个位置。全程不需要猜。</div>
+</div>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--cyan)">3</div><div class="gn">算 24 点</div><a class="go" href="games/points24.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">给你四张牌，用加、减、乘、除把它们算成 <b>24</b>。</div></div>
+  <div class="row"><div class="k">规则</div><div class="v">四张牌每张只能用一次，运算顺序随便，可以有小数或中间结果。比如 3、8、3、8 → 8 ÷ (3 − 8÷3) = 24。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">点两张牌，再点一个运算符，两张就合成一张新的数，一路合到只剩一张，看是不是 24。三档：简单、普通、含王（J/Q/K 算 11/12/13）。</div></div>
+  <div class="tip">先想乘除：<b>24 = 3×8 = 4×6 = 12×2 = 48÷2</b>。看四张牌里能不能凑出这两个因数，凑出来了再想剩下两张怎么处理掉。</div>
+</div>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--cyan)">4</div><div class="gn">数织 Nonogram</div><a class="go" href="games/nonogram.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">按每行、每列开头的数字提示，把该涂的格子涂黑，最后会显现出一幅画。</div></div>
+  <div class="row"><div class="k">看懂提示</div><div class="v">行首写「3 1」，意思是这行中<b>先有一段连续的 3 个黑格，隔开若干白格后，再有 1 个黑格</b>。写「5」就是连着的 5 个。多段之间至少空一格。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">点一下涂黑，再点一下打叉（标记确定是白的），再点取消。涂错会计数。10×10 随机出图。</div></div>
+  <div class="tip">先从大数字下手：某行共 10 格、提示是「8」，那中间那段肯定有 6 格无论如何都是黑的——先涂上这几格，再往两边推。全程靠推理，不用试。</div>
+</div>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--cyan)">5</div><div class="gn">猜数字 3A2B</div><a class="go" href="games/guess.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">电脑心里想了一串不重复的数字，你一点点猜出来，猜的次数越少越厉害。</div></div>
+  <div class="row"><div class="k">看反馈</div><div class="v">每次猜完电脑回一个「几 A 几 B」：<br><b>A = 数字对、位置也对</b>；<b>B = 数字对，但位置不对</b>。<br>猜 1234，回 1A2B —— 说明有一个数是完全猜中位置的，还有两个数在答案里但位置错。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">输入你猜的数字，回车提交。看着历史记录不断缩小范围。</div></div>
+  <div class="tip">经典思路：第一次随便猜，之后<b>每次只改动一两个数字</b>，对比 A、B 的变化来判断哪个数字是对的、哪个位置是对的。乱猜十次不如系统推五次。</div>
+</div>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--cyan)">6</div><div class="gn">记数字</div><a class="go" href="games/digit.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">屏幕闪出一串数字，遮住后你要原样默写出来。每过一关，多一位。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">记住后按键盘输入，提交核对。可选纯数字，也可以选数字加字母（更难）。</div></div>
+  <div class="tip">背长串的技巧是<b>切块</b>：手机号 13812345678 记成 138-1234-5678，比一个一个字硬背牢得多。也可以把数字读成有节奏的句子。</div>
+</div>
+
+<!-- ================= 益智：记忆与反应 ================= -->
+<h2 id="memory">记忆与反应<span class="hint">3 款 · 练短时记忆和手速</span></h2>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--warm)">1</div><div class="gn">记忆翻牌</div><a class="go" href="games/memory.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">所有牌背面朝上，一次翻两张，翻到相同的两张就配对成功、留在正面。全部配对完成就通关。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">点一张翻开，再点另一张。两张不一样会翻回去（要记住它们的位置）。4×4 入门，6×6 硬核。步数越少越好。</div></div>
+  <div class="tip">翻错的两张<b>别只看一眼</b>，心里默念一遍位置再让它翻回去。比如「左上第二张是红桃 7」。记忆就藏在这句默念里。</div>
+</div>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--warm)">2</div><div class="gn">色彩记忆（Simon）</div><a class="go" href="games/simon.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">看电脑按顺序点亮几个色块，然后你按同样的顺序点一遍。每过一关多亮一盏。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">看完后依次点色块。顺序错就结束，保持纪录。</div></div>
+  <div class="tip">不要盯着颜色记，<b>给它编个位置口诀</b>：左上—右下—中，用「上下左右」串起来，比记四种颜色容易。可以小声念出来。</div>
+</div>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--warm)">3</div><div class="gn">数字顺序点击</div><a class="go" href="games/sequence.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">屏幕上散布着一堆数字，按顺序依次点掉，比谁快。</div></div>
+  <div class="row"><div class="k">模式</div><div class="v"><b>正序</b>：1→2→3 依次点到最大；<b>倒序</b>：从最大数往回点；<b>混乱连点</b>：更乱更考验眼力。点错会闪红并罚时。</div></div>
+  <div class="tip">不要一个数一个数地全场找。<b>先扫一遍，眼睛记住 1、2、3 大概在哪</b>，然后顺着附近的数一路点过去，减少眼球乱跳。</div>
+</div>
+
+<!-- ================= 益智：逻辑与规划 ================= -->
+<h2 id="logic">逻辑与规划<span class="hint">6 款 · 练空间想象和步骤规划</span></h2>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--green)">1</div><div class="gn">推箱子</div><a class="go" href="games/sokoban.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">把场上所有箱子推到绿色的目标圈上。</div></div>
+  <div class="row"><div class="k">关键规则</div><div class="v">你只能<b>推</b>箱子，不能拉。所以你站在箱子哪一侧，它就只能往对侧走。箱子后面是墙或另一个箱子，就推不动。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">方向键走动。走错了可以「撤销」，有的关卡给出最短步数参考。共 6 个手工关卡。</div></div>
+  <div class="tip">死局的两个典型：<b>箱子被推到墙角</b>、<b>箱子贴着墙边推到了不是目标的位置</b>——这两种情况再也推不出来，只能撤销。动之前先想清楚箱子要往哪去，以及你得先绕到它的哪一边。</div>
+</div>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--green)">2</div><div class="gn">汉诺塔</div><a class="go" href="games/hanoi.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">把左边柱子上一摞大小不同的圆盘，整摞搬到最右边的柱子。</div></div>
+  <div class="row"><div class="k">两条铁律</div><div class="v">① 一次只能搬一个盘；② <b>大盘不能压在小盘上面</b>（任何柱子任何时候）。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">点一根柱子拿起最上面的盘，再点另一根柱子放下。带悔棋，也有「最短解」演示。</div></div>
+  <div class="tip">口诀就一句：<b>要把最大盘搬到右边，先把它上面那一摞全部搬到中间。</b>然后问题变成同样的事，只是盘子少了一个——这叫递归，正是编程里的核心思想。3 盘要 7 步，4 盘 15 步，n 盘要 2ⁿ−1 步。</div>
+</div>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--green)">3</div><div class="gn">华容道</div><a class="go" href="games/klotski.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">把最大的那块「曹操」挪到棋盘底部的出口，就算曹操逃走，你赢了。</div></div>
+  <div class="row"><div class="k">规则</div><div class="v">棋子只能<b>顺着自己的方向平移</b>：竖着的只能上下走，横着的只能左右走，不能旋转。走到空白处才行。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">拖动或点击棋子沿可走方向移动。共 4 个经典盘面（横刀立马等）。</div></div>
+  <div class="tip">别急着动曹操，<b>先把它周围清空</b>。一般规律：先把小方块（卒）调到边上当「通道」，再给曹操腾出向下的路。走一步之前想反方向——有些局面要先把某个块往反方向挪开。</div>
+</div>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--green)">4</div><div class="gn">数字华容道（1-15）</div><a class="go" href="games/puzzle.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">4×4 里 15 个数字方块加一个空格，把它们滑成 1 到 15 按顺序排好，空格在右下角。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">点空格旁边的方块，它就滑进空格。方向键也能用。洗牌保证每局都有解。</div></div>
+  <div class="tip">分块排：<b>先排好第一行（1-4），再排第一列（5、9、13）</b>，剩下 3×3 变小问题重复。最后两个数容易卡住，这时需要先临时打乱相邻几个再一起归位，别硬顶。</div>
+</div>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--green)">5</div><div class="gn">走迷宫</div><a class="go" href="games/maze.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">从起点走到红旗处，每局都是新生成的迷宫。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">方向键（或滑屏）控制小人移动。有「提示一步」和「显示答案」可以偷看。</div></div>
+  <div class="tip">新手最爱用「一直贴左墙走」的办法，能走出所有简单迷宫。想更快就用<b>先看终点在哪，倒着想哪条路通</b>——比从头乱撞省一半时间。</div>
+</div>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:var(--green)">6</div><div class="gn">扫雷</div><a class="go" href="games/minesweeper.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">把没有雷的格子全部翻开，不能踩到雷。</div></div>
+  <div class="row"><div class="k">看懂数字</div><div class="v">翻开的格子里的数字 = <b>它周围 8 个格子里共有几颗雷</b>。空白说明周围一颗雷都没有，会自动连带翻开一片。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v"><b>左键</b>翻开格子；<b>右键</b>插旗标记「这里肯定是雷」。第一下点开永远安全，不会踩雷。三档难度。</div></div>
+  <div class="tip">右下角那块地怎么判断？举个例子：一个数字是 <b>1</b>，它周围只剩下一个没翻的格子 —— 那这颗就是雷，插旗。反过来，一个数字是 <b>1</b>、周围已经插了一面旗 —— 那剩下没翻的格子全是安全的。<b>「数字 = 周围已知雷数」这个等式，是全部推理的来源。</b></div>
+</div>
+
+<!-- ================= 益智：观察与手速 ================= -->
+<h2 id="obs">观察与手速<span class="hint">1 款 · 眼力加连消</span></h2>
+
+<div class="g">
+  <div class="gh"><div class="dot" style="background:#7c3aed">1</div><div class="gn">消消乐</div><a class="go" href="games/match3.html">去玩 →</a></div>
+  <div class="row"><div class="k">目标</div><div class="v">交换相邻的两个色块，让<b>横着或竖着连成 3 个以上同色</b>，三个就一起消掉，上面的掉下来补位，连锁消得越多分越高。</div></div>
+  <div class="row"><div class="k">操作</div><div class="v">点一个色块，再点它上下左右相邻的另一个，两者交换。如果换完没有三连，会自动换回去。</div></div>
+  <div class="tip">别只看「一眼就有的三连」。<b>找「差一格」的形状</b>——比如两红并排、旁边再隔一格有个红，把它换过来，就能一次消更多。四连、五连比三个分高得多。</div>
+</div>
+
+<!-- ================= 通用操作 ================= -->
+<h2 id="tips">通用操作说明</h2>
+
+<div class="note">
+  <strong>不管玩哪个游戏，这几条都通用：</strong>
+  <ul>
+    <li><b>不用注册、不用登录</b>，打开就能玩，也没有任何广告。</li>
+    <li><b>键盘：</b>↑ ↓ ← → 方向键用来移动或滑动；大部分游戏也能用数字键输入。</li>
+    <li><b>鼠标：</b>左键点击 / 拖动。只有扫雷需要右键插旗。</li>
+    <li><b>触屏：</b>支持手指滑动，平板和触摸屏可以直接上手。</li>
+    <li><b>想重开：</b>每款游戏的界面里都有「重新开始 / 新局 / 重玩」按钮。</li>
+    <li><b>成绩：</b>分数和纪录保存在这台电脑的浏览器里，关掉再打开还在。但<b>换一台电脑就看不到了</b>（不是账号制）。</li>
+    <li><b>页面显示不全：</b>先按 <b>Ctrl + 0</b> 把浏览器缩放恢复成 100%，再按 <b>F5</b> 刷新；不行就按 <b>Ctrl + F5</b> 强制刷新。</li>
+    <li><b>打不开网页：</b>先检查网络连接，刷新页面重试；仍打不开请告诉老师。</li>
+  </ul>
+</div>
+
+<footer>
+  棋类活动室　<a href="./">返回首页</a><br>
+  打开即玩，无需安装；成绩保存在本机浏览器
+</footer>
+
+</div>
+</body>
+</html>

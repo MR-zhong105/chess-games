@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>益智游戏室 — 动脑筋，打开就能玩</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a1622 url("bg.jpg") no-repeat center center fixed;background-size:cover;color:#eaf1f8;font:16px/1.75 -apple-system,"Segoe UI",system-ui,"Microsoft YaHei",sans-serif;min-height:100vh}
+.bgveil{position:fixed;inset:0;background:rgba(6,14,26,.55);z-index:0;pointer-events:none}
+body > *{position:relative;z-index:1}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+a{color:#2f5596}
+header{border-bottom:1px solid rgba(255,255,255,.14);background:rgba(8,18,34,.72);backdrop-filter:blur(8px)}
+.hd{display:flex;align-items:center;gap:10px;padding:14px 0}
+.hd .logo{width:30px;height:30px;background:#1b1b1e;color:#fff;display:flex;align-items:center;justify-content:center;border-radius:7px;font-weight:700}
+.hd b{font-size:17px}
+.hd .sp{flex:1}
+.hd a{font-size:14px;text-decoration:none;color:#44444a}
+.hero{padding:46px 0 30px}
+.hero h1{font-size:30px;margin:0 0 10px;font-weight:650;color:#fff}
+.hero p{font-size:17px;color:#cdd9ea;margin:0;max-width:616px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding-bottom:16px}
+.card{background:rgba(14,26,44,.66);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:18px;text-decoration:none;color:#eaf1f8;transition:border-color .15s,transform .15s;backdrop-filter:blur(6px)}
+.card:hover{border-color:rgba(120,180,255,.55);transform:translateY(-2px)}
+.card .ic{width:26px;height:26px;fill:#bcd6f2;margin-bottom:10px;display:block}
+.card h3{font-size:16px;margin:0 0 6px;font-weight:650;color:#fff}
+.card p{margin:0 0 12px;font-size:13.5px;color:#b9c6d6;line-height:1.65;min-height:44px}
+.card .go{font-size:14px;color:#79b8ff}
+.card .go::after{content:" →"}
+footer{border-top:1px solid rgba(255,255,255,.14);background:rgba(8,18,34,.72);padding:20px 0 30px;font-size:13.5px;color:#9fb0c4}
+/* ---- 顶部 tab 导航 ---- */
+.navtabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 4px}
+.navtabs a{font-size:14px;padding:7px 15px;border-radius:99px;text-decoration:none;color:#cdd9ea;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.navtabs a:hover{background:rgba(120,180,255,.22);color:#fff}
+.navtabs a.on{background:#79b8ff;color:#08131f;border-color:#79b8ff;font-weight:650}
+.hero{padding:34px 0 24px}
+.hero h1{color:#fff}
+.hero p{color:#cdd9ea}
+.pagehint{font-size:13.5px;color:#9fb0c4;margin:4px 0 16px}
+</style>
+</head>
+<body>
+<div class="bgveil"></div>
+<header><div class="wrap hd"><span class="logo">G</span><b>益智游戏合集 益智游戏室</b><span class="sp"></span></div></header>
+<nav class="wrap navtabs" id="navtabs">
+  <a href="index.html?p=1" data-p="1" class="on">益智数学</a>
+  <a href="index.html?p=2" data-p="2">记忆训练</a>
+  <a href="index.html?p=3" data-p="3">逻辑推理</a>
+  <a href="index.html?p=4" data-p="4">休闲动脑</a>
+  
+  
+</nav>
+<main class="wrap">
+  <section class="hero">
+    <h1>16 款益智小游戏，动脑筋，打开就能玩。</h1>
+    <p>纯网页，不用安装不用注册，双击就能开。手机浏览器也能玩（滑屏操作）。分数存本机，刷新不丢。</p>
+  </section>
+  <div class="grid" data-p="1">
+    
+    <a class="card" href="2048.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4,5H10V11H4V5M4,13H10V19H4V13M12,5H18V11H12V5M12,13H18V19H12V13M20,3V5H22V7H20V3M4,3H16V5H4V3M4,19H16V21H4V19M20,17H22V19H20V17M20,9H22V11H20V9M2,9H4V11H2V9M2,17H4V19H2V17M2,1H4V3H2V1M18,21H20V23H18V21M18,1H20V3H18V1Z"/></svg>
+      <h3>2048</h3>
+      <p>滑动拼数字，两个相同就合成一个。目标 2048，先别把格子堵死。键盘和滑屏都行。</p>
+      <span class="go">开玩</span>
+    </a>
+    
+    
+    <a class="card" href="minesweeper.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M11.25,6A3.25,3.25 0 0,1 14.5,2.75A3.25,3.25 0 0,1 17.75,6C17.75,6.42 18.08,6.75 18.5,6.75C18.92,6.75 19.25,6.42 19.25,6V5.25H20.75V6A2.25,2.25 0 0,1 18.5,8.25A2.25,2.25 0 0,1 16.25,6A1.75,1.75 0 0,0 14.5,4.25A1.75,1.75 0 0,0 12.75,6H14V7.29C16.89,8.15 19,10.83 19,14A7,7 0 0,1 12,21A7,7 0 0,1 5,14C5,10.83 7.11,8.15 10,7.29V6H11.25M22,6H24V7H22V6M19,4V2H20V4H19M20.91,4.38L22.33,2.96L23.04,3.67L21.62,5.09L20.91,4.38Z"/></svg>
+      <h3>扫雷</h3>
+      <p>翻开格子排雷，数字看周围有几颗。右键插旗，第一下永远安全。三档难度。</p>
+      <span class="go">开玩</span>
+    </a>
+    
+    <a class="card" href="memory.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M11.19,2.25C11.97,2.26 12.71,2.73 13,3.5L18,15.45C18.09,15.71 18.14,16 18.13,16.25C18.11,17 17.65,17.74 16.9,18.05L9.53,21.1C9.27,21.22 9,21.25 8.74,21.25C7.97,21.23 7.24,20.77 6.93,20L1.97,8.05C1.55,7.04 2.04,5.87 3.06,5.45L10.42,2.4C10.67,2.31 10.93,2.25 11.19,2.25M14.67,2.25H16.12A2,2 0 0,1 18.12,4.25V10.6L14.67,2.25M20.13,3.79L21.47,4.36C22.5,4.78 22.97,5.94 22.56,6.96L20.13,12.82V3.79M11.19,4.22L3.8,7.29L8.77,19.3L16.17,16.24L11.19,4.22M8.65,8.54L11.88,10.95L11.44,14.96L8.21,12.54L8.65,8.54Z"/></svg>
+      <h3>记忆翻牌</h3>
+      <p>翻开两张找一样的扑克，记住位置全配对。4×4 入门、6×6 硬核，步数越少越好。</p>
+      <span class="go">开玩</span>
+    </a>
+    <a class="card" href="puzzle.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M20.5,11H19V7C19,5.89 18.1,5 17,5H13V3.5A2.5,2.5 0 0,0 10.5,1A2.5,2.5 0 0,0 8,3.5V5H4A2,2 0 0,0 2,7V10.8H3.5C5,10.8 6.2,12 6.2,13.5C6.2,15 5,16.2 3.5,16.2H2V20A2,2 0 0,0 4,22H7.8V20.5C7.8,19 9,17.8 10.5,17.8C12,17.8 13.2,19 13.2,20.5V22H17A2,2 0 0,0 19,20V16H20.5A2.5,2.5 0 0,0 23,13.5A2.5,2.5 0 0,0 20.5,11Z"/></svg>
+      <h3>数字华容道</h3>
+      <p>滑动方块，把 1 到 15 排好序。方向键滑屏都行，洗牌保证每局都能解开。</p>
+      <span class="go">开玩</span>
+    </a>
+    
+    
+  </div>
+  <div class="grid" data-p="2">
+    <a class="card" href="hanoi.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M12 0L3 7L4.63 8.27L12 14L19.36 8.27L21 7L12 0M19.37 10.73L12 16.47L4.62 10.74L3 12L12 19L21 12L19.37 10.73M19.37 15.73L12 21.47L4.62 15.74L3 17L12 24L21 17L19.37 15.73Z"/></svg>
+      <h3>汉诺塔</h3>
+      <p>一次挪一块，大的不压小的，全挪到最右就赢。带悔棋和最短解演示。</p>
+      <span class="go">开玩</span>
+    </a>
+    <a class="card" href="simon.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M17,17H7V7H17M21,11V9H19V7C19,5.89 18.1,5 17,5H15V3H13V5H11V3H9V5H7C5.89,5 5,5.89 5,7V9H3V11H5V13H3V15H5V17A2,2 0 0,0 7,19H9V21H11V19H13V21H15V19H17A2,2 0 0,0 19,17V15H21V13H19V11M13,13H11V11H13M15,9H9V15H15V9Z"/></svg>
+      <h3>色彩记忆</h3>
+      <p>看电脑亮灯顺序，然后原样按一遍。每关多一盏，按错就结束。</p>
+      <span class="go">开玩</span>
+    </a>
+    
+    
+    
+    
+    <a class="card" href="sokoban.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M15.39,14.04V14.04C15.39,12.62 14.24,11.47 12.82,11.47C11.41,11.47 10.26,12.62 10.26,14.04V14.04C10.26,15.45 11.41,16.6 12.82,16.6C14.24,16.6 15.39,15.45 15.39,14.04M17.1,14.04C17.1,16.4 15.18,18.31 12.82,18.31C11.19,18.31 9.77,17.39 9.05,16.04C8.33,17.39 6.91,18.31 5.28,18.31C2.94,18.31 1.04,16.43 1,14.11V14.11H1V7H1V7C1,6.56 1.39,6.18 1.86,6.18C2.33,6.18 2.7,6.56 2.71,7V7H2.71V10.62C3.43,10.08 4.32,9.76 5.28,9.76C6.91,9.76 8.33,10.68 9.05,12.03C9.77,10.68 11.19,9.76 12.82,9.76C15.18,9.76 17.1,11.68 17.1,14.04V14.04M7.84,14.04V14.04C7.84,12.62 6.69,11.47 5.28,11.47C3.86,11.47 2.71,12.62 2.71,14.04V14.04C2.71,15.45 3.86,16.6 5.28,16.6C6.69,16.6 7.84,15.45 7.84,14.04M22.84,16.96V16.96C22.95,17.12 23,17.3 23,17.47C23,17.73 22.88,18 22.66,18.15C22.5,18.26 22.33,18.32 22.15,18.32C21.9,18.32 21.65,18.21 21.5,18L19.59,15.47L17.7,18V18C17.53,18.21 17.28,18.32 17.03,18.32C16.85,18.32 16.67,18.26 16.5,18.15C16.29,18 16.17,17.72 16.17,17.46C16.17,17.29 16.23,17.11 16.33,16.96V16.96H16.33V16.96L18.5,14.04L16.33,11.11V11.11H16.33V11.11C16.22,10.96 16.17,10.79 16.17,10.61C16.17,10.35 16.29,10.1 16.5,9.93C16.89,9.65 17.41,9.72 17.7,10.09V10.09L19.59,12.61L21.5,10.09C21.76,9.72 22.29,9.65 22.66,9.93C22.89,10.1 23,10.36 23,10.63C23,10.8 22.95,10.97 22.84,11.11V11.11H22.84V11.11L20.66,14.04L22.84,16.96V16.96H22.84Z"/></svg>
+      <h3>推箱子</h3>
+      <p>6 个手工关卡，把箱子全推进绿圈。推进死角可撤销，带最短步数参考。</p>
+      <span class="go">开玩</span>
+    </a>
+    
+    
+    <a class="card" href="points24.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M7,2H17A2,2 0 0,1 19,4V20A2,2 0 0,1 17,22H7A2,2 0 0,1 5,20V4A2,2 0 0,1 7,2M7,4V8H17V4H7M7,10V12H9V10H7M11,10V12H13V10H11M15,10V12H17V10H15M7,14V16H9V14H7M11,14V16H13V14H11M15,14V16H17V14H15M7,18V20H9V18H7M11,18V20H13V18H11M15,18V20H17V18H15Z"/></svg>
+      <h3>算 24 点</h3>
+      <p>四张牌选两张按运算符合成，一路合到只剩一张是 24。简单/普通/含王三档。</p>
+      <span class="go">开玩</span>
+    </a>
+  </div>
+  <div class="grid" data-p="3">
+    <a class="card" href="digit.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4,17V9H2V7H6V17H4M22,15C22,16.11 21.1,17 20,17H16V15H20V13H18V11H20V9H16V7H20A2,2 0 0,1 22,9V10.5A1.5,1.5 0 0,1 20.5,12A1.5,1.5 0 0,1 22,13.5V15M14,15V17H8V13C8,11.89 8.9,11 10,11H12V9H8V7H12A2,2 0 0,1 14,9V11C14,12.11 13.1,13 12,13H10V15H14Z"/></svg>
+      <h3>记数字</h3>
+      <p>看一眼数字，遮住后默写出来。每过一关多一位，可选纯数字或数字+字母。</p>
+      <span class="go">开玩</span>
+    </a>
+    
+    <a class="card" href="match3.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M16,9H19L14,16M10,9H14L12,17M5,9H8L10,16M15,4H17L19,7H16M11,4H13L14,7H10M7,4H9L8,7H5M6,2L2,8L12,22L22,8L18,2H6Z"/></svg>
+      <h3>消消乐</h3>
+      <p>点两个相邻的交换，横竖连上三个同色就消。下落补位，连锁叠着加分。</p>
+      <span class="go">开玩</span>
+    </a>
+    <a class="card" href="sudoku.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M10,4V8H14V4H10M16,4V8H20V4H16M16,10V14H20V10H16M16,16V20H20V16H16M14,20V16H10V20H14M8,20V16H4V20H8M8,14V10H4V14H8M8,8V4H4V8H8M10,14H14V10H10V14M4,2H20A2,2 0 0,1 22,4V20A2,2 0 0,1 20,22H4C2.92,22 2,21.1 2,20V4A2,2 0 0,1 4,2Z"/></svg>
+      <h3>数独</h3>
+      <p>每行每列每宫 1-9 不重复。简单/中等/困难挖洞，填冲突会标红，键盘数字和方向键都能用。</p>
+      <span class="go">开玩</span>
+    </a>
+    
+    
+    
+    <a class="card" href="guess.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M5,3H19A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5A2,2 0 0,1 3,19V5A2,2 0 0,1 5,3M7,5A2,2 0 0,0 5,7A2,2 0 0,0 7,9A2,2 0 0,0 9,7A2,2 0 0,0 7,5M17,15A2,2 0 0,0 15,17A2,2 0 0,0 17,19A2,2 0 0,0 19,17A2,2 0 0,0 17,15M17,5A2,2 0 0,0 15,7A2,2 0 0,0 17,9A2,2 0 0,0 19,7A2,2 0 0,0 17,5M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M7,15A2,2 0 0,0 5,17A2,2 0 0,0 7,19A2,2 0 0,0 9,17A2,2 0 0,0 7,15Z"/></svg>
+      <h3>猜数字 3A2B</h3>
+      <p>电脑想一串不重复数字，你猜它回 A/B：A 数字和位置都对，B 数字对位置不对。</p>
+      <span class="go">开玩</span>
+    </a>
+    
+    
+  </div>
+  <div class="grid" data-p="4">
+    
+    <a class="card" href="maze.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M9,2V8H11V11H5C3.89,11 3,11.89 3,13V16H1V22H7V16H5V13H11V16H9V22H15V16H13V13H19V16H17V22H23V16H21V13C21,11.89 20.11,11 19,11H13V8H15V2H9Z"/></svg>
+      <h3>走迷宫</h3>
+      <p>递归回溯生成新迷宫，方向键/滑屏走到红旗，带最短路「显示答案」和「提示一步」。</p>
+      <span class="go">开玩</span>
+    </a>
+    <a class="card" href="sequence.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M7 21H3V19H7V18H5C3.9 18 3 17.11 3 16V15C3 13.9 3.9 13 5 13H7C8.11 13 9 13.9 9 15V19C9 20.11 8.11 21 7 21M7 15H5V16H7M5 3H7C8.11 3 9 3.9 9 5V9C9 10.11 8.11 11 7 11H5C3.9 11 3 10.11 3 9V5C3 3.9 3.9 3 5 3M5 9H7V5H5M12 5H22V7H12M12 19V17H22V19M12 11H22V13H12Z"/></svg>
+      <h3>数字顺序点击</h3>
+      <p>正序 1→N、倒序 N→1、混乱连点三种模式，点错闪红罚时，比谁点得快。</p>
+      <span class="go">开玩</span>
+    </a>
+    
+    
+    
+    
+    <a class="card" href="nonogram.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M10,4V8H14V4H10M16,4V8H20V4H16M16,10V14H20V10H16M16,16V20H20V16H16M14,20V16H10V20H14M8,20V16H4V20H8M8,14V10H4V14H8M8,8V4H4V8H8M10,14H14V10H10V14M4,2H20A2,2 0 0,1 22,4V20A2,2 0 0,1 20,22H4C2.92,22 2,21.1 2,20V4A2,2 0 0,1 4,2Z"/></svg>
+      <h3>数织 Nonogram</h3>
+      <p>行列数字提示连续黑格的段和长度，逻辑推着涂。10×10 随机出图，涂错计数。</p>
+      <span class="go">开玩</span>
+    </a>
+    <a class="card" href="klotski.html">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M16.5,9L13.5,12L16.5,15H22V9M9,16.5V22H15V16.5L12,13.5M7.5,9H2V15H7.5L10.5,12M15,7.5V2H9V7.5L12,10.5L15,7.5Z"/></svg>
+      <h3>华容道</h3>
+      <p>曹操关羽卒各就各位，横竖只能顺着走。4 个经典盘面，把曹操挪到底部出口。</p>
+      <span class="go">开玩</span>
+    </a>
+    
+  </div>
+  <p class="pagehint" id="pagehint"></p>
+</main>
+<footer><div class="wrap">益智游戏合集 · 纯前端零后端 · 反馈：jjonju361999@qq.com</div></footer>
+
+<script>
+(function(){
+"use strict";
+  var PAGE_SIZE = 10, TOTAL = 16, KEYS = ["g1","g2","g3","g4"];
+  var grids = [].slice.call(document.querySelectorAll('.grid[data-p]'));
+  var tabs  = [].slice.call(document.querySelectorAll('#navtabs a[data-p]'));
+  var hint  = document.getElementById('pagehint');
+  function page(){
+    var m = location.search.match(/[?&]p=(\d)/);
+    var p = m ? parseInt(m[1],10) : (parseInt((function(){try{return localStorage.getItem('gb_page')||'1';}catch(e){return '1';}})(),10)||1);
+    if(!(p>=1&&p<=4))p=1;
+    return p;
+  }
+  function apply(){
+    var p = page();
+    grids.forEach(function(g){ g.style.display = (+g.dataset.p===p) ? "" : "none"; });
+    tabs.forEach(function(t){ t.classList.toggle('on', +t.dataset.p===p); });
+    if(hint) hint.textContent = "第 "+p+" / 4 组 · 每组 10 款，共 16 款 · 顶部切换分组";
+    // 记住上次分组（刷新回到同组）
+    try{ localStorage.setItem("gb_page", String(p)); }catch(e){}
+  }
+  apply();
+  window.addEventListener('hashchange', apply);
+})();
+</script>
+</body>
+</html>

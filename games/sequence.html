@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数字顺序点击 — 小游戏合集</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f6;color:#1b1b1e;font:16px/1.6 -apple-system,"Segoe UI",system-ui,"Microsoft YaHei",sans-serif;text-align:center}
+.top{padding:14px}
+.top a{color:#2f5596;text-decoration:none;font-size:14px}
+h1{font-size:20px;margin:10px 0 6px}
+.info{color:#55555c;font-size:14px;margin:6px 0 10px}
+.lv{margin-bottom:12px}
+.lv button{font:inherit;font-size:13px;padding:5px 14px;margin:0 2px;border:1px solid #c9c9ce;background:#fff;border-radius:6px;cursor:pointer}
+.lv button.on{background:#1b1b1e;color:#fff;border-color:#1b1b1e}
+#board{display:inline-grid;gap:8px;background:#c9c9ce;padding:8px;border-radius:12px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.nt{background:#fff;border:2px solid #e2e2e5;border-radius:9px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#55555c}
+.nt.ok{background:#43A047;color:#fff;border-color:#2e7d32;transform:scale(.94)}
+.nt.bad{background:#f2b8b5;color:#b71c1c;border-color:#e57373;animation:shake .25s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.msg{min-height:24px;color:#2f5596;font-weight:600;margin:12px 0 4px}
+.tip{color:#6b6b70;font-size:13px;margin-top:6px}
+button.act{font:inherit;padding:7px 20px;border:1px solid #c9c9ce;background:#fff;border-radius:7px;cursor:pointer;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">← 小游戏合集</a></div>
+<h1>数字顺序点击</h1>
+<p class="info">模式 <b id="mode">正序</b> · 上局 <b id="last">--</b> · 最佳 <b id="best">--</b></p>
+<div class="lv">
+  <button data-m="up" class="on">正序 1→N</button>
+  <button data-m="down">倒序 N→1</button>
+  <button data-m="rand">混乱连点</button>
+</div>
+<div id="board"></div>
+<p class="msg" id="msg">点 1 开始</p>
+<button class="act" id="reset">重开</button>
+<p class="tip">按顺序点完全部数字 · 点错闪红并罚时 · 全部点绿算完成 · 手机直接点</p>
+<script src="sfx.js"></script>
+<script>
+(function(){
+"use strict";
+var boardEl=document.getElementById("board");
+var msgEl=document.getElementById("msg"),modeEl=document.getElementById("mode"),
+    lastEl=document.getElementById("last"),bestEl=document.getElementById("best");
+var N=5,mode="up",order=[],nextIdx=0,timer=null,startT=0,errs=0,playing=false,won=false;
+var cells=[];
+
+function bestKey(){return "seq_best_"+mode;}
+function loadBest(){var v=null;try{v=parseInt(localStorage.getItem(bestKey())||"",10);}catch(e){}bestEl.textContent=v===null?"--":v;}
+function saveBest(t){
+  var v=null;try{v=parseInt(localStorage.getItem(bestKey())||"",10);}catch(e){}
+  if(v===null||t<v){bestEl.textContent=fmt(t);try{localStorage.setItem(bestKey(),String(t));}catch(e){}}
+}
+function fmt(t){return (Math.round(t*10)/10)+"s";}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function expected(){
+  if(mode==="up")return nextIdx+1;
+  if(mode==="down")return N*N-nextIdx;
+  return order[nextIdx];
+}
+function buildBoard(){
+  var px=N===4?76:N===5?64:54;
+  boardEl.style.gridTemplateColumns="repeat("+N+","+px+"px)";
+  boardEl.innerHTML="";cells=[];
+  for(var i=0;i<N*N;i++){
+    var d=document.createElement("div");
+    d.className="nt";
+    d.style.width=px+"px";d.style.height=px+"px";
+    d.style.fontSize=(N===4?30:N===5?24:20)+"px";
+    cells.push(d);
+    boardEl.appendChild(d);
+  }
+}
+function newGame(){
+  nextIdx=0;errs=0;
+  if(timer){clearInterval(timer);timer=null;}
+  playing=false;won=false;
+  var n=N*N;
+  order=[];
+  for(var i=1;i<=n;i++)order.push(i);
+  shuffle(order);
+  buildBoard();
+  if(mode==="up"){
+    var nums=order.slice();
+    shuffle(nums);
+    for(i=0;i<cells.length;i++){cells[i].textContent=nums[i];cells[i].dataset.v=nums[i];}
+  }else{
+    for(i=0;i<cells.length;i++){cells[i].textContent=i+1;cells[i].dataset.v=i+1;}
+  }
+  modeEl.textContent={up:"正序",down:"倒序",rand:"混乱"}[mode];
+  msgEl.textContent="点 "+expected()+" 开始";
+  loadBest();
+}
+function tick(){
+  if(!playing)return;
+  var t=(Date.now()-startT)/1000+errs;
+  msgEl.textContent="用时 "+fmt(t)+" · 下一个："+expected();
+}
+function clickCell(el){
+  if(won)return;
+  if(!playing){playing=true;startT=Date.now();if(timer)clearInterval(timer);timer=setInterval(tick,100);}
+  var want=expected();
+  var v=+el.dataset.v;
+  if(v===want){
+    el.classList.remove("bad");
+    el.classList.add("ok");
+    nextIdx++;
+    if(nextIdx>=N*N){
+      won=true;playing=false;
+      if(timer){clearInterval(timer);timer=null;}
+      var t=(Date.now()-startT)/1000+errs;
+      lastEl.textContent=fmt(t);
+      saveBest(t);
+      if(window.SFX)window.SFX.win();msgEl.textContent="全部点完！"+fmt(t)+(errs?("（点错 "+errs+" 次）"):"")+" · 点「重开」再来";
+      return;
+    }
+    tick();
+    msgEl.textContent="对！下一个："+expected();
+  }else{
+    errs++;
+    el.classList.remove("ok");
+    el.classList.add("bad");
+    setTimeout(function(){el.classList.remove("bad");},300);
+    msgEl.textContent="不是 "+want+"，重找 · 罚 "+errs+"s";
+  }
+}
+boardEl.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t.classList.contains("nt"))return;
+  if(t.classList.contains("ok"))return;
+  clickCell(t);
+});
+document.getElementById("reset").addEventListener("click",newGame);
+document.querySelector(".lv").addEventListener("click",function(e){
+  var b=e.target.closest("button");
+  if(!b)return;
+  mode=b.getAttribute("data-m");
+  var btns=document.querySelectorAll(".lv button");
+  for(var i=0;i<btns.length;i++)btns[i].classList.toggle("on",btns[i]===b);
+  newGame();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="r"||e.key==="R")newGame();
+});
+newGame();
+})();
+</script>
+</body>
+</html>

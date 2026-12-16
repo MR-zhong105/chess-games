@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>猜数字 3A2B — 小游戏合集</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f6;color:#1b1b1e;font:16px/1.6 -apple-system,"Segoe UI",system-ui,"Microsoft YaHei",sans-serif;text-align:center}
+.top{padding:14px}
+.top a{color:#2f5596;text-decoration:none;font-size:14px}
+h1{font-size:20px;margin:10px 0 6px}
+.info{color:#55555c;font-size:14px;margin:6px 0 12px}
+.lv{margin-bottom:14px}
+.lv button{font:inherit;font-size:13px;padding:5px 14px;margin:0 2px;border:1px solid #c9c9ce;background:#fff;border-radius:6px;cursor:pointer}
+.lv button.on{background:#1b1b1e;color:#fff;border-color:#1b1b1e}
+#board2{max-width:460px;margin:0 auto;background:#fff;border:1px solid #e2e2e5;border-radius:12px;padding:14px;text-align:left}
+#hist{max-height:300px;overflow:auto}
+.hrow{display:flex;gap:12px;padding:6px 4px;border-bottom:1px dashed #ececef;font-size:16px;font-family:ui-monospace,Consolas,monospace}
+.hrow:last-child{border-bottom:0}
+.hrow .n{font-weight:700;min-width:90px;letter-spacing:3px}
+.hrow .a{color:#43A047;font-weight:700}
+.hrow .b{color:#E53935;font-weight:700}
+.hrow.new{background:#fffbe6}
+#inrow{max-width:460px;margin:14px auto 0;display:flex;gap:8px;justify-content:center;align-items:center}
+#in{font:70px/1.1 ui-monospace,Consolas,monospace;letter-spacing:8px;text-align:center;width:210px;padding:6px;border:2px solid #c9c9ce;border-radius:10px}
+#in:focus{outline:none;border-color:#2f5596}
+#inrow button{font:inherit;font-size:17px;padding:12px 26px;border:1px solid #c9c9ce;background:#fff;border-radius:10px;cursor:pointer;font-weight:700}
+#inrow button.go{background:#1b1b1e;color:#fff;border-color:#1b1b1e}
+.msg{min-height:26px;color:#2f5596;font-weight:600;margin:14px 0 4px}
+.tip{color:#6b6b70;font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">← 小游戏合集</a></div>
+<h1>猜数字 3A2B</h1>
+<p class="info">位数 <b id="digits">4</b> · 第 <b id="tries">1</b> 次 · 最少 <b id="best">--</b> 次 · 历史最快 <b id="histbest">--</b></p>
+<div class="lv">
+  <button data-d="3">三位（入门）</button>
+  <button data-d="4" class="on">四位</button>
+  <button data-d="5">五位（硬核）</button>
+</div>
+<div id="board2"><div id="hist"><div class="hrow" style="color:#9a9aa2"><span class="n">猜</span><span>A 位对数对</span><span class="b">B 位错数对</span></div></div></div>
+<div id="inrow">
+  <input id="in" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="0000">
+  <button class="go" id="go">猜！</button>
+  <button id="new">新题</button>
+</div>
+<p class="msg" id="msg">电脑想好了一串数字（无重复位），猜出来</p>
+<p class="tip">A = 数字对且位置也对；B = 数字对但位置不对 · 手机直接输 · 回车提交</p>
+<script src="sfx.js"></script>
+<script>
+(function(){
+"use strict";
+var histEl=document.getElementById("hist"),inEl=document.getElementById("in"),
+    msgEl=document.getElementById("msg");
+var triesEl=document.getElementById("tries"),bestEl=document.getElementById("best"),
+    hbestEl=document.getElementById("histbest"),digitsEl=document.getElementById("digits");
+var D=4,answer="",tries=1,best=null,win=false;
+
+function bestKey(){return "guess_best_"+D;}
+function loadBest(){var v=null;try{v=parseInt(localStorage.getItem(bestKey())||"",10);}catch(e){}
+  best=v||null;bestEl.textContent=best===null?"--":best;hbestEl.textContent=best===null?"--":best;}
+function saveBest(){
+  if(best===null||tries<best){best=tries;bestEl.textContent=tries;hbestEl.textContent=tries;
+    try{localStorage.setItem(bestKey(),String(tries));}catch(e){}}
+}
+function genAns(){
+  var pool=["0","1","2","3","4","5","6","7","8","9"];
+  for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t;}
+  var s=pool.slice(0,D).join("");
+  if(s[0]==="0")s=s.slice(1)+pool[9];   // 不让首位 0
+  return s.length===D?s:genAns();
+}
+function score(g){
+  var a=0,b=0;
+  for(var i=0;i<D;i++){
+    if(g[i]===answer[i])a++;
+    else if(answer.indexOf(g[i])>=0)b++;
+  }
+  return [a,b];
+}
+function submit(){
+  var g=(inEl.value||"").replace(/\D/g,"");
+  if(g.length!==D){msgEl.textContent="要 "+D+" 位数字";return;}
+  if(win){msgEl.textContent="已经猜中了，点「新题」再来";return;}
+  var r=score(g),a=r[0],b=r[1];
+  var row=document.createElement("div");
+  row.className="hrow new";
+  row.innerHTML='<span class="n">'+g+'</span><span class="a">'+a+'A</span><span class="b">'+b+'B</span>';
+  histEl.insertBefore(row,histEl.firstChild);
+  setTimeout(function(){row.classList.remove("new");},500);
+  inEl.value="";
+  if(a===D){
+    win=true;if(window.SFX)window.SFX.win();
+    saveBest();
+    msgEl.textContent="猜中了！"+tries+" 次（"+answer+"）· 点「新题」再来";
+    return;
+  }
+  tries++;triesEl.textContent=tries;
+  msgEl.textContent=a+"A "+b+"B"+(a===0&&b===0?"（完全不沾）":"")+" · 再猜";
+}
+function newGame(){
+  answer=genAns();tries=1;win=false;
+  triesEl.textContent="1";
+  digitsEl.textContent=D;
+  inEl.value="";inEl.maxLength=D;
+  inEl.placeholder="0".repeat(D);
+  loadBest();
+  histEl.innerHTML='<div class="hrow" style="color:#9a9aa2"><span class="n">猜</span><span>A 位对数对</span><span class="b">B 位错数对</span></div>';
+  msgEl.textContent="电脑想好了一串数字（无重复位），猜出来";
+}
+document.getElementById("go").addEventListener("click",submit);
+document.getElementById("new").addEventListener("click",newGame);
+inEl.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submit();}});
+inEl.addEventListener("input",function(){
+  inEl.value=inEl.value.replace(/\D/g,"").slice(0,D);
+});
+var lvb=document.querySelectorAll(".lv button");
+for(var i=0;i<lvb.length;i++){
+  lvb[i].addEventListener("click",function(){
+    D=+this.getAttribute("data-d");
+    for(var j=0;j<lvb.length;j++)lvb[j].classList.toggle("on",lvb[j]===this);
+    newGame();
+  });
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="r"||e.key==="R")newGame();
+  if(e.key>="0"&&e.key<="9"&&document.activeElement!==inEl)inEl.focus();
+});
+newGame();
+})();
+</script>
+</body>
+</html>

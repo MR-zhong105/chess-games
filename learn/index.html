@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习专区 - 打字 / 数学 / 化学</title>
+<style>
+  :root{--bg:#eef2f7;--card:#fff;--ink:#1f2937;--sub:#6b7280;--line:#dde3ec;--teal:#0f766e;--amber:#b45309;--indigo:#4338ca}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+  .wrap{width:100%;max-width:880px;text-align:center}
+  h1{font-size:26px;font-weight:600;letter-spacing:2px;margin-bottom:6px}
+  .sub{color:var(--sub);font-size:14px;margin-bottom:30px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;text-align:left}
+  .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 22px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+  .card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .mark{width:52px;height:52px;flex:0 0 52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;color:#fff}
+  .name{font-size:18px;font-weight:600;line-height:1.3}
+  .grade{font-size:12px;color:var(--sub);margin-top:3px}
+  .desc{color:#4b5563;font-size:13.5px;line-height:1.75;margin-bottom:12px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:11.5px;color:var(--sub);background:#f4f6fa;border:1px solid #e6ebf3;border-radius:10px;padding:2px 9px}
+  .note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-top:24px;text-align:left;font-size:13.5px;color:#4b5563;line-height:1.9}
+  .note b{color:var(--ink)}
+  .foot{margin-top:22px;color:var(--sub);font-size:12px}
+  .foot a{color:#2563eb;text-decoration:none}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>学习专区</h1>
+    <p class="sub">打开就能用 · 不用注册 · 成绩保存在本机</p>
+
+    <div class="grid">
+
+      <a class="card" href="typing/">
+        <div class="top">
+          <div class="mark" style="background:var(--amber)">打字</div>
+          <div>
+            <div class="name">键盘盲打大冒险</div>
+            <div class="grade">小学中高年级 · 初中</div>
+          </div>
+        </div>
+        <div class="desc">从放对八个手指开始，按基准键→上排→下排→26 个字母→单词的顺序闯关。屏幕键盘会高亮该用哪根手指按，打错就停下重来，先把准确率练上去再提速。</div>
+        <div class="tags">
+          <span class="tag">49 个关卡</span>
+          <span class="tag">易错键排行</span>
+          <span class="tag">速度与准确率</span>
+          <span class="tag">遗忘曲线复习</span>
+        </div>
+      </a>
+
+      <a class="card" href="math/">
+        <div class="top">
+          <div class="mark" style="background:var(--teal)">数学</div>
+          <div>
+            <div class="name">小火龙数学进化论</div>
+            <div class="grade">小学 1–6 年级</div>
+          </div>
+        </div>
+        <div class="desc">加法城堡、减法森林、乘法高塔、除法海岛、方程王国五座关卡，每座分 10 以内、20 以内、100 以内三档。连续答对自动升阶，连续答错自动降阶，还会一步步讲这道题怎么算。</div>
+        <div class="tags">
+          <span class="tag">自适应难度</span>
+          <span class="tag">解题讲解</span>
+          <span class="tag">错题本</span>
+          <span class="tag">1 分钟口算王</span>
+          <span class="tag">拼音王国</span>
+        </div>
+      </a>
+
+      <a class="card" href="periodic/">
+        <div class="top">
+          <div class="mark" style="background:var(--indigo)">化学</div>
+          <div>
+            <div class="name">元素周期表</div>
+            <div class="grade">初三化学 · 高中</div>
+          </div>
+        </div>
+        <div class="desc">118 种元素全在里面，点开任意一个能看到可以拖着转的 3D 原子模型，电子一层层排在轨道上。还能一键切成热力图，用颜色看出原子半径、电负性、熔沸点的变化规律。</div>
+        <div class="tags">
+          <span class="tag">3D 原子模型</span>
+          <span class="tag">6 种热力图</span>
+          <span class="tag">中英双语</span>
+          <span class="tag">按类别筛选</span>
+        </div>
+      </a>
+
+    </div>
+
+    <div class="note">
+      <b>给学生和老师的三句提醒：</b><br>
+      ① 所有练习记录都存在这台电脑的浏览器里，<b>换一台机器就看不到了</b>，不是账号制。所以固定用哪台机就一直在那台上练。<br>
+      ② 不会打字也没关系，从第一关的基准键开始，系统会告诉你每根手指该放哪、该按哪个键。<br>
+      ③ 页面打不开先检查网络、刷新重试；仍打不开请告诉老师。
+    </div>
+
+    <p class="foot"><a href="../">返回首页</a>　·　练习记录保存在本机浏览器</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>消消乐 — 小游戏合集</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f6;color:#1b1b1e;font:16px/1.6 -apple-system,"Segoe UI",system-ui,"Microsoft YaHei",sans-serif;text-align:center}
+.top{padding:14px}
+.top a{color:#2f5596;text-decoration:none;font-size:14px}
+h1{font-size:20px;margin:10px 0 6px}
+.info{color:#55555c;font-size:14px;margin:6px 0 12px}
+#board{display:inline-grid;grid-template-columns:repeat(8,46px);gap:5px;background:#c9c9ce;padding:8px;border-radius:10px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.cell3{width:46px;height:46px;border-radius:8px;cursor:pointer;transition:transform .12s,opacity .12s}
+.cell3.sel{outline:3px solid #1b1b1e;outline-offset:-3px;transform:scale(.88)}
+.cell3.pop{transform:scale(.35);opacity:.35}
+.msg{min-height:22px;color:#2f5596;font-weight:600;margin:12px 0 4px}
+.tip{color:#6b6b70;font-size:13px;margin-top:6px}
+button.act{font:inherit;padding:7px 20px;border:1px solid #c9c9ce;background:#fff;border-radius:7px;cursor:pointer;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">← 小游戏合集</a></div>
+<h1>消消乐</h1>
+<p class="info">分数 <b id="score">0</b> · 最高 <b id="best">0</b> · 步数 <b id="moves">0</b></p>
+<span id="__msel" data-win="M3_C" data-reload="1" style="display:block;margin:7px 0 9px"><button data-v="4" class="on">4 色</button><button data-v="6">6 色</button><button data-v="8">8 色</button></span>
+<script>
+(function(){
+"use strict";
+var box=document.getElementById("__msel");if(!box)return;
+var W=(box.getAttribute("data-win")||"").split(",");
+var key="md_"+(location.pathname.split("/").pop()||"x")+"_"+W.join("_");
+var loaded=null;
+function apply(v,user){
+  var vals=String(v).split(",");
+  for(var i=0;i<W.length&&i<vals.length;i++){
+    var raw=vals[i],x=parseFloat(raw);
+    window[W[i]]=isNaN(x)?raw:x;
+  }
+  var bs=box.querySelectorAll("button");
+  for(var j=0;j<bs.length;j++)bs[j].classList.toggle("on",bs[j].getAttribute("data-v")===String(v));
+  try{localStorage.setItem(key,String(v));}catch(e){}
+  try{window.dispatchEvent(new Event("modechange"));}catch(e){}
+  if(user&&box.getAttribute("data-reload")&&String(v)!==String(loaded)){
+    loaded=String(v);
+    try{location.reload();}catch(e){}
+  }
+}
+box.addEventListener("click",function(e){
+  var b=e.target;if(!b.getAttribute||!b.getAttribute("data-v"))return;
+  apply(b.getAttribute("data-v"),true);
+});
+var saved=null;try{saved=localStorage.getItem(key);}catch(e){}
+var fb=box.querySelector("button");
+loaded=saved||(fb?fb.getAttribute("data-v"):"");
+apply(loaded,false);
+})();
+</script>
+<p class="tip" style="margin-top:0">换色数自动重开</p><div id="board"></div>
+<p class="msg" id="msg">点两个相邻的交换，连成 3 个同色就消</p>
+<button class="act" id="reset">重开</button>
+<p class="tip">横着竖着连 3 个以上同色即消除 · 下落补位、连锁加分 · 手机直接点</p>
+<script src="sfx.js"></script>
+<script>
+(function(){
+"use strict";
+var N=8,COLORS=6;
+var CV=["#E53935","#FB8C00","#43A047","#1E88E8","#8E24AA","#00897B","#1565C0","#C2185B"];
+var boardEl=document.getElementById("board");
+var scoreEl=document.getElementById("score"),bestEl=document.getElementById("best"),
+    movesEl=document.getElementById("moves"),msgEl=document.getElementById("msg");
+var cells,board,sel,score,best,moves,lock;
+
+function bestKey(){return "m3_best";}
+function loadBest(){try{best=parseInt(localStorage.getItem(bestKey())||"0",10)||0;}catch(e){best=0;}bestEl.textContent=best;}
+function saveBest(){if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem(bestKey(),String(best));}catch(e){}}}
+function idx(r,c){return r*N+c;}
+function hasMatch(b){
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var v=b[idx(r,c)];
+    if(c+2<N&&b[idx(r,c+1)]===v&&b[idx(r,c+2)]===v)return true;
+    if(r+2<N&&b[idx(r+1,c)]===v&&b[idx(r+2,c)]===v)return true;
+  }
+  return false;
+}
+function swap(b,a,d){var t=b[a];b[a]=b[d];b[d]=t;}
+function hasMove(b){
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var a=idx(r,c);
+    if(c+1<N){var d=idx(r,c+1);swap(b,a,d);var m=hasMatch(b);swap(b,a,d);if(m)return true;}
+    if(r+1<N){var d2=idx(r+1,c);swap(b,a,d2);var m2=hasMatch(b);swap(b,a,d2);if(m2)return true;}
+  }
+  return false;
+}
+function findMatches(b){
+  var out={};
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var v=b[idx(r,c)],run=1;
+    while(c+run<N&&b[idx(r,c+run)]===v)run++;
+    if(v>=0&&run>=3){for(var k=0;k<run;k++)out[idx(r,c+k)]=1;c+=run-1;}
+  }
+  for(var c2=0;c2<N;c2++)for(var r2=0;r2<N;r2++){
+    var v2=b[idx(r2,c2)],run2=1;
+    while(r2+run2<N&&b[idx(r2+run2,c2)]===v2)run2++;
+    if(v2>=0&&run2>=3){for(var k2=0;k2<run2;k2++)out[idx(r2+k2,c2)]=1;r2+=run2-1;}
+  }
+  return out;
+}
+function draw(){
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var k=idx(r,c),el=cells[k],v=board[k];
+    el.style.background=v>=0?CV[v]:"#c9c9ce";
+    el.className="cell3"+(sel===k?" sel":"");
+  }
+}
+function refill(){
+  for(var c=0;c<N;c++){
+    var w=N-1;
+    for(var r=N-1;r>=0;r--){
+      if(board[idx(r,c)]>=0){
+        if(w!==r){board[idx(w,c)]=board[idx(r,c)];board[idx(r,c)]=-1;}
+        w--;
+      }
+    }
+    for(r=w;r>=0;r--)board[idx(r,c)]=Math.floor(Math.random()*(window.M3_C||6));
+  }
+}
+function resolve(step){
+  var m=findMatches(board);
+  var keys=Object.keys(m);
+  if(!keys.length){
+    lock=false;draw();
+    if(!hasMove(board)){msgEl.textContent="没得换了，洗牌中…";newBoard();}
+    return;
+  }
+  for(var i=0;i<keys.length;i++){board[keys[i]]=-1;cells[keys[i]].classList.add("pop");}
+  var gain=keys.length*10+(step>1?(step-1)*40:0);
+  score+=gain;scoreEl.textContent=score;saveBest();if(window.SFX)window.SFX.merge();
+  setTimeout(function(){
+    for(var i2=0;i2<keys.length;i2++)cells[keys[i2]].classList.remove("pop");
+    refill();draw();
+    resolve(step+1);
+  },150);
+}
+function clickCell(k){
+  if(lock)return;
+  if(sel<0){sel=k;draw();return;}
+  if(sel===k){sel=-1;draw();return;}
+  var r1=Math.floor(sel/N),c1=sel%N,r2=Math.floor(k/N),c2=k%N;
+  if(Math.abs(r1-r2)+Math.abs(c1-c2)!==1){sel=k;draw();return;}
+  var s1=sel,s2=k;
+  swap(board,s1,s2);sel=-1;
+  if(hasMatch(board)){
+    moves++;movesEl.textContent=moves;
+    lock=true;draw();resolve(1);
+  }else{
+    swap(board,s1,s2);
+    draw();msgEl.textContent="连不上三个，换回来";
+  }
+}
+function newBoard(){
+  sel=-1;
+  // ① 逐格生成：放之前禁掉"会凑成横/竖三连"的颜色 → 一遍必出无 match 板
+  board=new Array(N*N).fill(0);
+  var C=(window.M3_C||6);
+  for(var k=0;k<N*N;k++){
+    var r=Math.floor(k/N),c=k%N;
+    var ban={};
+    if(c>=2&&board[k-1]===board[k-2])ban[board[k-1]]=1;
+    if(r>=2&&board[k-N]===board[k-2*N])ban[board[k-N]]=1;
+    var cand=[];
+    for(var v=0;v<C;v++)if(!ban[v])cand.push(v);
+    board[k]=cand[Math.floor(Math.random()*cand.length)];
+  }
+  // ② 死局修复：枚举相邻对，找到"换完自身仍无 match 且存在可行交换"的布局（B 本身合法、B 有活路）
+  if(!hasMove(board)){
+    var a=board.slice();
+    var fixed=false;
+    for(var i=0;i<N*N&&!fixed;i++){
+      for(var d=0;d<2;d++){   // 右邻 + 下邻
+        var j=d===0?i+1:i+N;
+        if(d===0&&i%N===N-1)continue;
+        if(j>=N*N)continue;
+        swap(a,i,j);
+        if(!hasMatch(a)&&hasMove(a)){board=a;fixed=true;break;}
+        swap(a,i,j);
+      }
+    }
+    if(!fixed){               // 极小概率邻域无解 → 重放前 10 格随机（破坏原平衡再走①式规避）
+      for(var q=0;q<200;q++){
+        board[q]=Math.floor(Math.random()*C);
+      }
+      // 局部清 match（保证交付时无 match）
+      var guard=0;
+      while(hasMatch(board)&&guard++<60){
+        var mm=findMatches(board),ks=Object.keys(mm);
+        var kk=parseInt(ks[0],10),rr=Math.floor(kk/N),cc=kk%N,ban2=[];
+        if(cc>=2&&board[kk-1]===board[kk-2])ban2.push(board[kk-1]);
+        if(rr>=2&&board[kk-N]===board[kk-2*N])ban2.push(board[kk-N]);
+        for(var v2=0;v2<C;v2++)if(ban2.indexOf(v2)<0)board[kk]=v2;
+      }
+    }
+  }
+  draw();
+}
+function newGame(){
+  score=0;moves=0;sel=-1;lock=false;
+  scoreEl.textContent="0";movesEl.textContent="0";
+  msgEl.textContent="点两个相邻的交换，连成 3 个同色就消";
+  loadBest();
+  if(!cells){
+    boardEl.innerHTML="";cells=[];
+    for(var i=0;i<N*N;i++){
+      var d=document.createElement("div");
+      d.className="cell3";
+      d.dataset.k=i;
+      cells.push(d);
+      boardEl.appendChild(d);
+    }
+    boardEl.addEventListener("click",function(e){
+      if(e.target.classList.contains("cell3"))clickCell(+e.target.dataset.k);
+    });
+  }
+  newBoard();
+}
+document.getElementById("reset").addEventListener("click",newGame);
+document.addEventListener("keydown",function(e){if(e.key==="r"||e.key==="R")newGame();});
+newGame();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>华容道 — 小游戏合集</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f6;color:#1b1b1e;font:16px/1.6 -apple-system,"Segoe UI",system-ui,"Microsoft YaHei",sans-serif;text-align:center}
+.top{padding:14px}
+.top a{color:#2f5596;text-decoration:none;font-size:14px}
+h1{font-size:20px;margin:10px 0 6px}
+.info{color:#55555c;font-size:14px;margin:6px 0 12px}
+canvas{background:#8d6e63;border:1px solid #d9d9dd;border-radius:10px;max-width:94vw;touch-action:none}
+.msg{min-height:24px;color:#2f5596;font-weight:600;margin:12px 0 4px}
+.tip{color:#6b6b70;font-size:13px;margin-top:6px}
+button.act{font:inherit;padding:7px 20px;border:1px solid #c9c9ce;background:#fff;border-radius:7px;cursor:pointer;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">← 小游戏合集</a></div>
+<h1>华容道</h1>
+<p class="info">步数 <b id="moves">0</b> · 最少 <b id="best">--</b> · 关卡 <b id="lv">1</b></p>
+<canvas id="cv" width="440" height="550"></canvas>
+<p class="msg" id="msg">点棋子拖/点向滑动方向移动 · 把曹操挪到底部出口</p>
+<button class="act" id="reset">重开本关</button>
+<button class="act" id="next">下一关</button>
+<p class="hint" style="color:#6b6b70;font-size:13px;margin-top:6px">横块只能横着挪、竖块只能竖着挪 · 上/下/左/右点或拖 · R 重开</p>
+<script src="sfx.js"></script>
+<script>
+(function(){
+"use strict";
+var W=440,H=550,S=100;   // 4×5 棋盘，100px 一格，起点 (20,25)
+var OX=20,OY=25;
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var movesEl=document.getElementById("moves"),bestEl=document.getElementById("best"),
+    lvEl=document.getElementById("lv"),msgEl=document.getElementById("msg");
+
+// 关卡：4×5，块 [行,列,宽,高,类型]；曹操=4、关=2、卒=1（1x1）；出口=底行中2格
+var LEVELS=[
+  {name:"经典开局",blocks:[
+    [0,1,2,2,"cao"],[0,0,1,2,"gy"],[0,3,1,2,"gy"],[2,0,2,1,"hz"],[2,2,2,1,"hz"],
+    [3,0,1,1,"z"],[3,1,1,1,"z"],[3,2,1,1,"z"],[3,3,1,1,"z"]]},
+  {name:"层层拦截",blocks:[
+    [0,1,2,2,"cao"],[0,0,1,2,"gy"],[0,3,1,2,"gy"],[2,0,1,2,"vz"],[3,0,1,1,"z"],
+    [2,1,2,1,"hz"],[2,3,1,2,"vz"],[3,3,1,1,"z"],[3,1,1,1,"z"],[3,2,1,1,"z"]]},
+  {name:"双翼合围",blocks:[
+    [0,1,2,2,"cao"],[0,0,1,2,"gy"],[0,3,1,2,"gy"],[2,1,1,2,"vz"],[2,2,1,2,"vz"],
+    [2,0,1,1,"z"],[2,3,1,1,"z"],[3,0,1,1,"z"],[3,3,1,1,"z"]]},
+  {name:"中路塞死",blocks:[
+    [0,1,2,2,"cao"],[0,0,1,2,"gy"],[0,3,1,2,"gy"],[2,0,2,1,"hz"],[2,2,1,2,"vz"],[3,0,2,1,"hz"],[3,3,1,1,"z"],[3,2,1,1,"z"]]}
+];
+var EXITS=[[3,1],[3,2]];   // 出口（底行中两格）
+
+var li,blocks,moves,best,history,drag=null,sel=-1,win=false;
+
+function bestKey(){return "hrz_best_"+li;}
+function loadBest(){var v=null;try{v=parseInt(localStorage.getItem(bestKey())||"",10);}catch(e){}best=v||null;bestEl.textContent=best===null?"--":best;}
+function saveBest(){if(best===null||moves<best){best=moves;bestEl.textContent=moves;try{localStorage.setItem(bestKey(),String(moves));}catch(e){}}}
+function cell(r,c){return (r>=0&&r<5&&c>=0&&c<4);}
+function occ(r,c,except){
+  for(var i=0;i<blocks.length;i++){
+    if(i===except)continue;
+    var b=blocks[i];
+    if(r>=b[0]&&r<b[0]+b[2]&&c>=b[1]&&c<b[1]+b[3])return i;
+  }
+  return -1;
+}
+function canMove(i,dr,dc){
+  var b=blocks[i];
+  // 横块只能横、竖块只能竖
+  if(b[2]>1&&dc===0)return false;   // 横块(宽>1)
+  if(b[3]>1&&dr===0)return false;   // 竖块(高>1)
+  var nr=b[0]+dr,nc=b[1]+dc;
+  for(var r=nr;r<nr+b[2];r++)for(var c=nc;c<nc+b[3];c++){
+    if(!cell(r,c))return false;
+    if(r===4)return false;          // 曹操出口在底行，别的块不能出界外下(出口仅曹操终点)
+    var o=occ(r,c,i);
+    if(o>=0)return false;
+  }
+  // 曹操可以走到出口行吗？出口=底行 c1,c2，曹 2 宽 → r=3,c=1 时占 (3,1)(3,2) 合法，底边界 r<5
+  // 上面 !cell(4,*) 挡住了出界；曹操落位 r=3 时最高 r=4 <5 ✓
+  return true;
+}
+function tryMove(i,dr,dc){
+  if(win)return;
+  if(!canMove(i,dr,dc)){msgEl.textContent="那个方向被挡住了";return;}
+  history.push({m:moves,i:i,dr:dr,dc:dc});
+  blocks[i][0]+=dr;blocks[i][1]+=dc;
+  moves++;movesEl.textContent=moves;
+  // 曹操到出口
+  var b=blocks[i];
+  if(b[4]==="cao"&&b[0]===3&&b[1]===1){
+    win=true;saveBest();
+    msgEl.textContent="曹操逃出来了！"+moves+" 步"+(best===moves?"（新纪录）":"")+" · 点「下一关」";
+  }
+  draw();
+}
+function undo(){
+  if(!history.length||win===true&&false){if(win)return;}
+  if(win)return;
+  if(!history.length){msgEl.textContent="没得退了";return;}
+  var h=history.pop();
+  blocks[h.i][0]-=h.dr;blocks[h.i][1]-=h.dc;
+  moves=h.m;movesEl.textContent=moves;
+  msgEl.textContent="已退一步";draw();
+}
+function newLevel(i){
+  li=(i+LEVELS.length)%LEVELS.length;
+  blocks=LEVELS[li].blocks.map(function(b){return b.slice();});
+  moves=0;history=[];win=false;sel=-1;
+  movesEl.textContent="0";lvEl.textContent=(li+1)+" · "+LEVELS[li].name;
+  loadBest();
+  msgEl.textContent="把曹操挪到底部双格出口";
+  draw();
+}
+var COL_CA="#C62828",COL_GY="#1565C0",COL_HZ="#EF6C00",COL_Z="#2E7D32";
+function colorOf(t){return t==="cao"?COL_CA:(t==="gy"?COL_GY:(t==="hz"?COL_HZ:COL_Z));}
+function draw(){
+  ctx.fillStyle="#8d6e63";ctx.fillRect(0,0,W,H);
+  // 棋盘框
+  ctx.fillStyle="#5d4037";
+  ctx.fillRect(OX,OY,S*4,S*5);
+  // 出口
+  ctx.fillStyle="#43A047";
+  ctx.fillRect(OX+S*1,OY+S*4,S*2,S);
+  ctx.fillStyle="#fff";ctx.font="bold 22px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("出 口",OX+S*2,OY+S*4.5);
+  // 块
+  for(var i=0;i<blocks.length;i++){
+    var b=blocks[i];
+    var x=OX+b[1]*S+4,y=OY+b[0]*S+4,w=b[3]*S-8,h=b[2]*S-8;
+    // 块：[r,c,高,宽]！—— 修正：b[2]=行占(高)，b[3]=列占(宽)
+    w=b[3]*S-8;h=b[2]*S-8;
+    var g=ctx.createLinearGradient(x,y,x,y+h);
+    g.addColorStop(0,colorOf(b[4]));
+    g.addColorStop(1,"rgba(0,0,0,.25)");
+    ctx.fillStyle=g;
+    ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle=sel===i?"#FDD835":"rgba(255,255,255,.5)";
+    ctx.lineWidth=sel===i?4:2;
+    ctx.strokeRect(x,y,w,h);
+    ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";
+    if(b[4]==="cao"){ctx.font="bold 34px sans-serif";ctx.fillText("曹操",x+w/2,y+h/2);}
+    else if(b[4]==="gy"){ctx.font="bold 24px sans-serif";ctx.fillText(b[2]===2?"关羽":"将",x+w/2,y+h/2);}
+    else if(b[4]==="hz"){ctx.font="bold 22px sans-serif";ctx.fillText("横",x+w/2,y+h/2);}
+    else{ctx.font="bold 20px sans-serif";ctx.fillText("卒",x+w/2,y+h/2);}
+  }
+}
+function pick(gx,gy){
+  var c=Math.floor((gx-OX)/S),r=Math.floor((gy-OY)/S);
+  if(!cell(r,c))return -1;
+  return occ(r,c,-1);
+}
+cv.addEventListener("mousedown",function(e){
+  var rect=cv.getBoundingClientRect();
+  var gx=(e.clientX-rect.left)*(W/rect.width),gy=(e.clientY-rect.top)*(H/rect.height);
+  if(win)return;
+  var i=pick(gx,gy);
+  if(i<0)return;
+  sel=i;
+  drag={x:e.clientX,y:e.clientY,i:i,moved:false};
+  draw();
+});
+window.addEventListener("mousemove",function(e){
+  if(!drag)return;
+  var rect=cv.getBoundingClientRect();
+  var dx=(e.clientX-drag.x)*(W/rect.width);
+  var dy=(e.clientY-drag.y)*(H/rect.height);
+  var Spx=S;
+  if(Math.abs(dx)>Spx*0.6||Math.abs(dy)>Spx*0.6){
+    var b=blocks[drag.i];
+    var dr=0,dc=0;
+    if(Math.abs(dx)>Math.abs(dy))dc=Math.sign(dx);
+    else dr=Math.sign(dy);
+    tryMove(drag.i,dr,dc);
+    drag=null;sel=-1;draw();
+  }
+});
+window.addEventListener("mouseup",function(){
+  if(drag){drag=null;sel=-1;draw();}
+});
+cv.addEventListener("touchstart",function(e){
+  var rect=cv.getBoundingClientRect();
+  var t=e.touches[0];
+  var gx=(t.clientX-rect.left)*(W/rect.width),gy=(t.clientY-rect.top)*(H/rect.height);
+  if(win)return;
+  var i=pick(gx,gy);
+  sel=i;
+  drag={x:t.clientX,y:t.clientY,i:i};
+  draw();
+  e.preventDefault();
+},{passive:false});
+cv.addEventListener("touchend",function(e){
+  if(!drag||sel<0){drag=null;return;}
+  var t=e.changedTouches[0];
+  var dx=(t.clientX-drag.x);
+  var dy=(t.clientY-drag.y);
+  if(Math.abs(dx)<18&&Math.abs(dy)<18){
+    // 点击=按可行方向自动：提示
+    var i=drag.i;
+    msgEl.textContent="拖动或点方向键移动这个块";
+    drag=null;sel=-1;draw();
+    return;
+  }
+  var dr=0,dc=0;
+  if(Math.abs(dx)>Math.abs(dy))dc=Math.sign(dx);
+  else dr=Math.sign(dy);
+  if(drag.i>=0)tryMove(drag.i,dr,dc);
+  drag=null;sel=-1;draw();
+  e.preventDefault();
+},{passive:false});
+document.getElementById("reset").addEventListener("click",function(){newLevel(li);});
+document.getElementById("next").addEventListener("click",function(){newLevel(li+1);});
+document.addEventListener("keydown",function(e){
+  var map={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],
+           w:[-1,0],s:[1,0],a:[0,-1],d:[0,1]};
+  var k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(map[k]){
+    if(sel<0){msgEl.textContent="先点一个棋子选中它";e.preventDefault();return;}
+    tryMove(sel,map[k][0],map[k][1]);
+    e.preventDefault();return;
+  }
+  if(e.key==="r"||e.key==="R")newLevel(li);
+  if(e.key==="z"||e.key==="Z")undo();
+  if(e.key==="n"||e.key==="N")newLevel(li+1);
+  if(e.key==="u"||e.key==="U")undo();
+});
+newLevel(0);
+})();
+</script>
+</body>
+</html>

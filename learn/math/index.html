@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="author" content="Moshow郑锴" />
+  <meta name="description" content="小火龙数学进化论 MathDragon Evolution · 少儿趣味心算学习网站：加法/减法 × 10/20/100 以内，拖拽答题、凑十法解析、答对80%小火龙进化！作者 Moshow郑锴" />
+  <title>小火龙数学进化论 · MathDragon Evolution</title>
+  <meta name="theme-color" content="#ffb300" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>" />
+  <script async src="https://hm.baidu.com/hm.js?01686de2a5592b5c62c6acad79b76c98"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- 首页：选择模块 -->
+    <section id="screen-home" class="screen">
+      <div class="home-hero">
+        <h1 class="app-title">🐉 小火龙数学进化论</h1>
+        <p class="app-en">MathDragon Evolution</p>
+        <p class="app-slogan">Answer · Learn · Evolve</p>
+        <p class="app-subtitle">每天答 10 题，见证小火龙进化，也见证孩子进化！</p>
+      </div>
+      <div class="home-stats" id="home-stats"></div>
+      <div class="module-grid">
+        <button class="module-card module-add" data-module="add">
+          <span class="module-emoji">➕</span>
+          <span class="module-name">加法城堡</span>
+          <span class="module-desc">合在一起，越来越多！</span>
+        </button>
+        <button class="module-card module-sub" data-module="sub">
+          <span class="module-emoji">➖</span>
+          <span class="module-name">减法森林</span>
+          <span class="module-desc">拿走一些，还剩多少？</span>
+        </button>
+        <button class="module-card module-mult" data-module="mult">
+          <span class="module-emoji">✖️</span>
+          <span class="module-name">乘法高塔</span>
+          <span class="module-desc">九九口诀，越乘越强！</span>
+        </button>
+        <button class="module-card module-div" data-module="div">
+          <span class="module-emoji">➗</span>
+          <span class="module-name">除法海岛</span>
+          <span class="module-desc">平均分一分，超简单！</span>
+        </button>
+        <button class="module-card module-eq" data-module="eq">
+          <span class="module-emoji">⚖️</span>
+          <span class="module-name">方程王国</span>
+          <span class="module-desc">小侦探，找出 x 是谁！</span>
+        </button>
+        <button class="module-card module-py" data-module="py">
+          <span class="module-emoji">📢</span>
+          <span class="module-name">拼音王国</span>
+          <span class="module-desc">听一听，认一认单韵母！</span>
+        </button>
+        <button class="module-card module-en" data-module="en">
+          <span class="module-emoji">🔤</span>
+          <span class="module-name">英语乐园</span>
+          <span class="module-desc">听发音，认识字母和单词！</span>
+        </button>
+        <button class="module-card module-split" data-module="split">
+          <span class="module-emoji">🧩</span>
+          <span class="module-name">拆数乐园</span>
+          <span class="module-desc">凑十、破十，自己动手拆！</span>
+        </button>
+        <button class="module-card module-puzzle" data-module="puzzle">
+          <span class="module-emoji">🔢</span>
+          <span class="module-name">数字华容道</span>
+          <span class="module-desc">滑一滑，把数字排整齐！</span>
+        </button>
+        <button class="module-card module-print" data-module="print">
+          <span class="module-emoji">🖨️</span>
+          <span class="module-name">打印练习卷</span>
+          <span class="module-desc">一键生成 A4 试卷，带答案</span>
+        </button>
+      </div>
+      <div class="home-actions">
+        <button class="btn-home-action learn" id="btn-learn">📚 学习乐园</button>
+        <button class="btn-home-action challenge" id="btn-challenge">⏱️ 1分钟口算王</button>
+        <button class="btn-home-action report" id="btn-report">📊 家长报告</button>
+        <button class="btn-home-action sync" id="btn-sync-home">🔄 同步进度</button>
+        <button class="btn-home-action install" id="btn-install">📲 收藏到桌面</button>
+      </div>
+    </section>
+
+    <!-- 选择难度和题数 -->
+    <section id="screen-setup" class="screen hidden">
+      <button class="btn-back" id="btn-back-home">⬅ 返回</button>
+      <h2 class="setup-title" id="setup-title">选择冒险</h2>
+
+      <div class="setup-block">
+        <h3 class="setup-label">🌈 选择难度</h3>
+        <div class="level-grid" id="level-grid">
+          <button class="level-card" data-level="10">
+            <span class="level-big">10</span><span>以内</span>
+            <span class="level-tag tag-easy">⭐ 简单</span>
+          </button>
+          <button class="level-card" data-level="20">
+            <span class="level-big">20</span><span>以内</span>
+            <span class="level-tag tag-mid">⭐⭐ 进阶</span>
+          </button>
+          <button class="level-card" data-level="100">
+            <span class="level-big">100</span><span>以内</span>
+            <span class="level-tag tag-hard">⭐⭐⭐ 挑战</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="setup-block" id="count-block">
+        <h3 class="setup-label">📝 要答多少题？</h3>
+        <div class="count-grid" id="count-grid">
+          <button class="count-pill" data-count="10">10 题</button>
+          <button class="count-pill" data-count="20">20 题</button>
+          <button class="count-pill" data-count="30">30 题</button>
+          <button class="count-pill" data-count="50">50 题</button>
+          <button class="count-pill" data-count="100">100 题</button>
+        </div>
+      </div>
+
+      <button class="btn-start" id="btn-start" disabled>出发吧！🚀</button>
+    </section>
+
+    <!-- 答题 -->
+    <section id="screen-quiz" class="screen hidden">
+      <header class="quiz-header">
+        <button class="btn-quit" id="btn-quit">🏠</button>
+        <div class="quiz-progress">
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+          <span class="progress-text" id="progress-text">1 / 10</span>
+        </div>
+        <div class="quiz-score">🌟 <span id="score-num">0</span></div>
+      </header>
+
+      <div class="quiz-stage">
+        <div class="question-bubble" id="question-bubble">把正确答案拖到盒子里吧！</div>
+        <div class="equation" id="equation">
+          <div class="eq-normal-row" id="eq-normal-row">
+            <span class="num" id="num-a">11</span>
+            <span class="op" id="num-op">+</span>
+            <span class="num" id="num-b">11</span>
+            <span class="op eq-sign">=</span>
+          </div>
+          <div class="eq-x-row hidden" id="eq-x-row">
+            <span class="num eq-full" id="eq-full"></span>
+            <span class="var-x">X</span>
+            <span class="op">=</span>
+          </div>
+          <span class="answer-box" id="answer-box"><span id="answer-content">?</span></span>
+        </div>
+        <div class="options" id="options"></div>
+      </div>
+
+      <!-- 错题解析面板 -->
+      <div class="explain-panel hidden" id="explain-panel">
+        <div class="explain-card">
+          <h3 class="explain-title" id="explain-title">💬 小火龙想对你说</h3>
+          <div class="explain-steps" id="explain-steps"></div>
+          <div class="explain-actions" id="explain-actions">
+            <button class="btn-show-explain" id="btn-show-explain">🔍 看看解析</button>
+            <button class="btn-skip" id="btn-skip">不用啦，继续 ➡️</button>
+          </div>
+          <button class="btn-continue hidden" id="btn-continue">我懂啦，继续！💪</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结果页 -->
+    <section id="screen-result" class="screen hidden">
+      <div class="result-card">
+        <h2 class="result-title" id="result-title">太棒啦！</h2>
+        <div class="result-stars" id="result-stars"></div>
+        <p class="result-accuracy" id="result-accuracy"></p>
+        <p class="result-msg" id="result-msg"></p>
+        <canvas id="share-card" width="680" height="440" class="share-card hidden"></canvas>
+        <div class="result-actions">
+          <button class="btn-retry hidden" id="btn-redo-wrong">📖 重做错题</button>
+          <button class="btn-retry" id="btn-retry">🔄 再来一次</button>
+          <button class="btn-home" id="btn-home">🏠 回首页</button>
+        </div>
+        <button class="btn-download hidden" id="btn-download-card">💾 保存战绩卡，分享给爸爸妈妈！</button>
+      </div>
+    </section>
+
+    <!-- 家长报告 -->
+    <section id="screen-report" class="screen hidden">
+      <button class="btn-back" id="btn-back-report">⬅ 返回</button>
+      <h2 class="setup-title">📊 家长报告</h2>
+      <div class="report-summary" id="report-summary"></div>
+      <div class="report-block">
+        <h3 class="setup-label">📈 各模块正确率</h3>
+        <div id="report-stats"></div>
+      </div>
+      <div class="report-block">
+        <h3 class="setup-label">📖 最近错题本</h3>
+        <div id="report-wrong-list" class="wrong-list"></div>
+        <button class="btn-start small" id="btn-redo-wrongs">🔄 重做这些错题</button>
+      </div>
+      <div class="report-block" id="sync-block">
+        <h3 class="setup-label">🔄 同步进度到其他设备</h3>
+        <p class="sync-hint">星星/打卡/各模块统计全存在这台设备里（错题本不参与同步）。换平板、换手机？点「生成同步码」，用同步码、链接或二维码把进度带到另一台设备，一键合并，两边都取更好的成绩。</p>
+        <div class="sync-actions">
+          <button class="sync-btn" id="btn-sync-gen">📤 生成同步码</button>
+          <button class="sync-btn" id="btn-sync-import">📥 导入同步码</button>
+        </div>
+        <div id="sync-out" class="hidden">
+          <div id="sync-qr" class="sync-qr" title="用另一台设备的相机扫码，打开即导入"></div>
+          <label class="sync-label">同步码（复制全文发给另一台设备）</label>
+          <textarea id="sync-code" rows="4" readonly></textarea>
+          <div class="sync-actions">
+            <button class="sync-btn" id="btn-sync-copy">📋 复制同步码</button>
+          </div>
+          <label class="sync-label">同步链接（点开即导入）</label>
+          <textarea id="sync-link" rows="3" readonly></textarea>
+          <div class="sync-actions">
+            <button class="sync-btn" id="btn-sync-copy-link">🔗 复制同步链接</button>
+            <button class="sync-btn" id="btn-sync-share">💬 分享给爸爸妈妈</button>
+          </div>
+        </div>
+        <div id="sync-in" class="hidden">
+          <label class="sync-label">粘贴另一台设备的同步码或同步链接</label>
+          <textarea id="sync-input" rows="4" placeholder="粘贴 MD1.xxxx 同步码，或整条 https://…#s=MD1.xxxx 链接"></textarea>
+          <div class="sync-actions">
+            <button class="sync-btn primary" id="btn-sync-do-import">✅ 合并到这台设备</button>
+            <button class="sync-btn" id="btn-sync-scan">📷 扫码导入</button>
+          </div>
+        </div>
+        <p id="sync-msg" class="sync-msg"></p>
+      </div>
+    </section>
+
+    <!-- 拼音王国（单韵母入门） -->
+    <section id="screen-pinyin" class="screen hidden">
+      <header class="screen-header">
+        <button class="btn-back" id="btn-back-py">⬅ 返回</button>
+        <h2>📢 拼音王国</h2>
+      </header>
+
+      <div id="py-home">
+        <p class="py-intro">听一听，认一认：单韵母 · 声母 · 复韵母 · 鼻韵母 · 整体认读</p>
+        <div id="py-pools" class="py-pools"></div>
+        <div class="py-modes">
+          <button class="py-mode-card" id="py-btn-listen">
+            <span class="module-emoji">👂</span>
+            <span class="module-name">听音认形</span>
+            <span class="module-desc">听发音，选出正确的拼音</span>
+          </button>
+          <button class="py-mode-card" id="py-btn-read">
+            <span class="module-emoji">👀</span>
+            <span class="module-name">看形选音</span>
+            <span class="module-desc">看拼音，找出正确的发音</span>
+          </button>
+          <button class="py-mode-card" id="py-btn-tone">
+            <span class="module-emoji">🎵</span>
+            <span class="module-name">声调挑战</span>
+            <span class="module-desc">听一听，是第几声？</span>
+          </button>
+          <button class="py-mode-card" id="py-btn-word">
+            <span class="module-emoji">🧩</span>
+            <span class="module-name">拼读拼字</span>
+            <span class="module-desc">声母加韵母，拼出哪个字？</span>
+          </button>
+          <button class="py-mode-card" id="py-btn-blend">
+            <span class="module-emoji">🏗️</span>
+            <span class="module-name">拼拼乐</span>
+            <span class="module-desc">自己挑声母卡和韵母卡拼出来</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="py-game" class="hidden">
+        <div class="py-progress" id="py-progress">第 1 / 10 题</div>
+        <div class="py-tip">🎵 标调口诀：有 a 找 a，没 a 找 o e，i u 并列标在后</div>
+        <div class="py-target" id="py-target" title="点击重听">🔊</div>
+        <button class="btn-start small" id="py-replay">🔊 再听一次</button>
+        <div class="py-options" id="py-options"></div>
+        <div class="question-bubble" id="py-bubble">选好啦？点击卡片就知道对不对！</div>
+        <div class="py-note hidden" id="py-note"></div>
+      </div>
+
+      <div id="py-finish" class="hidden"></div>
+    </section>
+
+    <!-- 英语乐园：左学习（字母墙 / 单词卡）+ 右练习（听音猜单词 / 中文 / 字母） -->
+    <section id="screen-english" class="screen hidden">
+      <header class="screen-header">
+        <button class="btn-back" id="btn-back-en">⬅ 返回</button>
+        <h2>🔤 英语乐园</h2>
+      </header>
+      <div class="en-layout">
+        <div class="en-learn" id="en-learn">
+          <div class="en-tabs">
+            <button class="en-tab active" data-tab="abc">🔤 字母</button>
+            <button class="en-tab" data-tab="words">📕 单词</button>
+          </div>
+          <div id="en-abc" class="en-pane">
+            <p class="en-tip">点一点字母：先听名字，再听拼读，最后听单词！</p>
+            <div class="en-wall" id="en-wall"></div>
+          </div>
+          <div id="en-words" class="en-pane hidden">
+            <p class="en-tip">点一点卡片，听单词发音！</p>
+            <div class="py-pools" id="en-cats"></div>
+            <div class="en-word-grid" id="en-word-grid"></div>
+          </div>
+        </div>
+        <div class="en-practice">
+          <div id="en-right-home">
+            <p class="en-tip">🎧 练习时间：左边学一学，右边考考你！</p>
+            <div class="py-modes en-modes">
+              <button class="py-mode-card" id="en-btn-word">
+                <span class="module-emoji">👂</span>
+                <span class="module-name">听发音猜单词</span>
+                <span class="module-desc">听发音，选出正确的单词</span>
+              </button>
+              <button class="py-mode-card" id="en-btn-mean">
+                <span class="module-emoji">🀄</span>
+                <span class="module-name">听发音猜中文</span>
+                <span class="module-desc">听发音，选出中文意思</span>
+              </button>
+              <button class="py-mode-card" id="en-btn-letter">
+                <span class="module-emoji">🔤</span>
+                <span class="module-name">听发音选字母</span>
+                <span class="module-desc">听名字或拼读，选出字母</span>
+              </button>
+              <button class="py-mode-card" id="en-btn-family">
+                <span class="module-emoji">🧱</span>
+                <span class="module-name">词族拼词</span>
+                <span class="module-desc">听发音，挑首字母拼出单词</span>
+              </button>
+            </div>
+          </div>
+          <div id="en-game" class="hidden">
+            <div class="py-progress" id="en-progress">第 1 / 10 题</div>
+            <div class="en-prompt" id="en-prompt">听一听，是哪个单词？</div>
+            <div class="py-target" id="en-target" title="点击重听">🔊</div>
+            <button class="btn-start small" id="en-replay">🔊 再听一次</button>
+            <div class="en-options" id="en-options"></div>
+            <div class="question-bubble" id="en-bubble">选好啦？点击卡片就知道对不对！</div>
+            <div class="py-note hidden" id="en-note"></div>
+          </div>
+          <div id="en-finish" class="hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 拆数乐园：凑十 / 破十 -->
+    <section id="screen-split" class="screen hidden">
+      <header class="screen-header">
+        <button class="btn-back" id="btn-back-split">⬅ 返回</button>
+        <h2>🧩 拆数乐园</h2>
+      </header>
+
+      <div id="sp-home">
+        <p class="py-intro">把数拆一拆，凑十法和破十法自己动手算一遍！</p>
+        <div class="py-modes">
+          <button class="py-mode-card" id="sp-btn-make">
+            <span class="module-emoji">🔟</span>
+            <span class="module-name">凑十</span>
+            <span class="module-desc">再放几个就凑满 10？</span>
+          </button>
+          <button class="py-mode-card" id="sp-btn-break">
+            <span class="module-emoji">✂️</span>
+            <span class="module-name">破十</span>
+            <span class="module-desc">15 − 8 拆成三步算</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="sp-game" class="hidden">
+        <div class="py-progress" id="sp-progress">第 1 / 10 题</div>
+        <div class="sp-title" id="sp-title">8 + ? = 10</div>
+        <div id="sp-stage"></div>
+        <div class="py-options" id="sp-options"></div>
+        <div class="question-bubble" id="sp-bubble">选好啦？点击卡片就知道对不对！</div>
+        <div class="py-note hidden" id="sp-note"></div>
+      </div>
+
+      <div id="sp-finish" class="hidden"></div>
+    </section>
+
+    <!-- 数字华容道 -->
+    <section id="screen-puzzle" class="screen hidden">
+      <header class="screen-header">
+        <button class="btn-back" id="btn-back-puzzle">⬅ 返回</button>
+        <h2>🔢 数字华容道</h2>
+      </header>
+
+      <div id="pz-home">
+        <p class="py-intro">点击空格旁边的数字，把它滑到空格子里，把数字按顺序排好！</p>
+        <div class="py-modes">
+          <button class="py-mode-card" id="pz-btn-3">
+            <span class="module-emoji">3️⃣</span>
+            <span class="module-name">3 × 3</span>
+            <span class="module-desc">8 个数字，热身难度</span>
+          </button>
+          <button class="py-mode-card" id="pz-btn-4">
+            <span class="module-emoji">4️⃣</span>
+            <span class="module-name">4 × 4</span>
+            <span class="module-desc">15 个数字，挑战难度</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="pz-game" class="hidden">
+        <div class="pz-info">
+          <span id="pz-size">3 × 3</span>
+          <span>步数 <b id="pz-moves">0</b></span>
+          <span>用时 <b id="pz-time">0</b> 秒</span>
+        </div>
+        <div class="pz-board" id="pz-board"></div>
+        <div class="question-bubble" id="pz-bubble">点一点空格旁边的数字！</div>
+        <div class="py-finish-actions">
+          <button class="btn-start small" id="pz-restart">🔄 重新洗牌</button>
+          <button class="btn-start small" id="pz-modes">📖 换难度</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 打印练习卷 -->
+    <section id="screen-print" class="screen hidden">
+      <header class="screen-header">
+        <button class="btn-back" id="btn-back-print">⬅ 返回</button>
+        <h2>🖨️ 打印练习卷</h2>
+      </header>
+
+      <div class="ws-form no-print">
+        <p class="py-intro">选好模块和难度，一键生成 A4 练习卷，打印出来给孩子练（答案在最后一页）</p>
+        <div class="setup-block">
+          <h3 class="setup-label">📚 模块</h3>
+          <div class="py-pools" id="ws-modules"></div>
+        </div>
+        <div class="setup-block">
+          <h3 class="setup-label">🌈 难度</h3>
+          <div class="py-pools" id="ws-levels"></div>
+        </div>
+        <div class="setup-block">
+          <h3 class="setup-label">🔢 题数</h3>
+          <div class="py-pools" id="ws-counts"></div>
+        </div>
+        <div class="setup-block">
+          <h3 class="setup-label">📄 选项</h3>
+          <div class="py-pools" id="ws-flags"></div>
+        </div>
+        <div class="py-finish-actions">
+          <button class="btn-start small" id="ws-generate">✨ 重新出题</button>
+          <button class="btn-start small" id="ws-print">🖨️ 打印 / 存 PDF</button>
+        </div>
+      </div>
+
+      <div id="print-sheet"></div>
+    </section>
+
+    <!-- 学习乐园：加减乘除与方程的动画解析 -->
+    <section id="screen-learn" class="screen hidden">
+      <header class="screen-header">
+        <button class="btn-back" id="btn-back-learn">⬅ 返回</button>
+        <h2>📚 学习乐园</h2>
+      </header>
+      <div class="learn-tabs" id="learn-tabs">
+        <button class="learn-tab active" data-op="add">➕ 加法</button>
+        <button class="learn-tab" data-op="sub">➖ 减法</button>
+        <button class="learn-tab" data-op="mult">✖️ 乘法</button>
+        <button class="learn-tab" data-op="div">➗ 除法</button>
+        <button class="learn-tab" data-op="eq">⚖️ 方程</button>
+        <button class="learn-tab" data-op="py">📢 拼音</button>
+      </div>
+      <div id="py-stage-bar" class="py-pools hidden"></div>
+      <div class="learn-card">
+        <div class="learn-title" id="learn-title">点击下面的按钮，看小火龙表演魔法！</div>
+        <div class="learn-steps" id="learn-steps"></div>
+      </div>
+      <div class="learn-actions">
+        <button class="btn-home-action challenge" id="learn-replay">🔁 重播动画</button>
+        <button class="btn-home-action challenge" id="learn-next">🔄 换一题</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 收藏到桌面引导弹窗 -->
+  <div class="modal hidden" id="install-modal">
+    <div class="modal-card">
+      <h3>📲 收藏到桌面</h3>
+      <div id="install-steps" class="install-steps"></div>
+      <button class="btn-start small" id="install-close">我知道啦</button>
+    </div>
+  </div>
+
+  <!-- 背景音乐开关 -->
+  <button id="music-toggle" class="music-toggle" title="背景音乐">🔊</button>
+
+  <!-- 作者信息 -->
+  <footer class="site-footer">
+    <span>🐉 小火龙数学进化论 <em>MathDragon Evolution</em> · 作者 <strong>Moshow郑锴</strong></span>
+    <span class="footer-links">
+      <a href="https://github.com/moshowgame/mathdragon-evolution" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://zhengkai.blog.csdn.net/" target="_blank" rel="noopener">CSDN</a>
+    </span>
+    <span class="ver-row">
+      <em id="app-version"></em>
+      <button id="btn-hard-reload" title="清理缓存并加载最新版本（星星、错题本、打卡记录都会保留）">🔄 检查更新</button>
+    </span>
+  </footer>
+
+  <!-- 🔥 大招按钮（答对10题解锁，点击释放超夸张冰火特效） -->
+  <button id="dragon-ult" class="dragon-ult hidden">🔥 大招 ×0</button>
+
+  <!-- 小火龙吉祥物（常驻右下角） -->
+  <div id="dragon" class="dragon" title="我是小火龙！"></div>
+
+  <!-- 进化特效画布 -->
+  <canvas id="fx-canvas" class="fx-canvas"></canvas>
+
+  <script defer src="./js/vendor/qrcode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

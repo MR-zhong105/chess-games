@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数独 — 小游戏合集</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f6;color:#1b1b1e;font:16px/1.6 -apple-system,"Segoe UI",system-ui,"Microsoft YaHei",sans-serif;text-align:center}
+.top{padding:14px}
+.top a{color:#2f5596;text-decoration:none;font-size:14px}
+h1{font-size:20px;margin:10px 0 6px}
+.info{color:#55555c;font-size:14px;margin:6px 0 12px}
+.lv{margin-bottom:10px}
+.lv button{font:inherit;font-size:13px;padding:5px 14px;margin:0 2px;border:1px solid #c9c9ce;background:#fff;border-radius:6px;cursor:pointer}
+.lv button.on{background:#1b1b1e;color:#fff;border-color:#1b1b1e}
+#board{display:inline-grid;grid-template-columns:repeat(9,44px);background:#1b1b1e;gap:1px;padding:2px;border-radius:6px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.sd{width:44px;height:44px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;cursor:pointer;color:#1E88E8}
+.sd.fix{background:#eceef1;color:#1b1b1e;cursor:default}
+.sd.sel{background:#fff3c4}
+.sd.hl{background:#eef4ff}
+.sd.err{background:#fdecea;color:#E53935}
+.sd.blk{border-right:2px solid #1b1b1e;border-bottom:2px solid #1b1b1e}
+.numpad{margin-top:12px}
+.numpad button{font:inherit;font-size:20px;width:44px;height:44px;margin:3px;border:1px solid #c9c9ce;background:#fff;border-radius:7px;cursor:pointer;font-weight:700}
+.numpad button.erase{font-size:14px;width:70px}
+.msg{min-height:22px;color:#2f5596;font-weight:600;margin:10px 0 4px}
+.tip{color:#6b6b70;font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">← 小游戏合集</a></div>
+<h1>数独</h1>
+<p class="info">难度 <b id="lvname">中等</b> · 用时 <b id="timer">0</b>s</p>
+<div class="lv">
+  <button data-d="easy">简单</button>
+  <button data-d="medium" class="on">中等</button>
+  <button data-d="hard">困难</button>
+</div>
+<div id="board"></div>
+<div class="numpad">
+  <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button>
+  <button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button>
+  <button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button>
+  <button class="erase" id="erase">清除</button>
+</div>
+<p class="msg" id="msg">点格子选中，点数字填入 · 数字键也行</p>
+<p class="tip">每行每列每宫 1-9 不重复 · 蓝色=你填的 · 冲突会标红 · R 换新题</p>
+<script src="sfx.js"></script>
+<script>
+(function(){
+"use strict";
+var boardEl=document.getElementById("board");
+var lvEl=document.getElementById("lvname"),timerEl=document.getElementById("timer"),
+    msgEl=document.getElementById("msg");
+var diff="medium",grid,fixed,sel=-1,timer=null,secs=0,done=false;
+var DIFFN={easy:"简单",medium:"中等",hard:"困难"};
+var HOLE={easy:32,medium:45,hard:52};
+
+function box(r,c){return Math.floor(r/3)*3+Math.floor(c/3);}
+function okAt(g,r,c,v){
+  for(var i=0;i<9;i++){
+    if(i!==c&&g[r][i]===v)return false;
+    if(i!==r&&g[i][c]===v)return false;
+  }
+  var br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+  for(var rr=br;rr<br+3;rr++)for(var cc=bc;cc<bc+3;cc++){
+    if((rr!==r||cc!==c)&&g[rr][cc]===v)return false;
+  }
+  return true;
+}
+function solveCount(g,limit){
+  for(var r=0;r<9;r++)for(var c=0;c<9;c++){
+    if(g[r][c]===0){
+      var n=0;
+      for(var v=1;v<=9;v++){
+        if(okAt(g,r,c,v)){g[r][c]=v;n+=solveCount(g,limit);g[r][c]=0;
+          if(n>=limit)return limit;}
+      }
+      return n;
+    }
+  }
+  return 1;
+}
+function genFull(){
+  var g=[];
+  for(var r=0;r<9;r++)g.push([0,0,0,0,0,0,0,0,0]);
+  // 填一个合法终盘
+  (function fill(r,c){
+    if(r===9)return true;
+    if(c===9)return fill(r+1,0);
+    var order=[1,2,3,4,5,6,7,8,9];
+    for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=order[i];order[i]=order[j];order[j]=t;}
+    for(var k=0;k<9;k++){
+      if(okAt(g,r,c,order[k])){
+        g[r][c]=order[k];
+        if(fill(r,c+1))return true;
+        g[r][c]=0;
+      }
+    }
+    return false;
+  })(0,0);
+  return g;
+}
+function newPuzzle(){
+  var full=genFull();
+  var holes=[];
+  for(var i=0;i<81;i++)holes.push(i);
+  for(var s=holes.length-1;s>0;s--){var j=Math.floor(Math.random()*(s+1));var t=holes[s];holes[s]=holes[j];holes[j]=t;}
+  var puzzle=[];
+  for(r=0;r<9;r++)puzzle.push(full[r].slice());
+  var need=HOLE[diff];
+  var count=0;
+  for(var h=0;h<81&&count<need;h++){
+    var i2=holes[h],r=Math.floor(i2/9),c=i2%9;
+    if(puzzle[r][c]===0)continue;
+    var bak=puzzle[r][c];puzzle[r][c]=0;
+    var cp=[];for(var rr=0;rr<9;rr++)cp.push(puzzle[rr].slice());
+    if(solveCount(cp,2)>=1){count++;}else{puzzle[r][c]=bak;}
+  }
+  return puzzle;
+}
+function render(){
+  for(var r=0;r<9;r++)for(var c=0;c<9;c++){
+    var k=r*9+c,el=cells[k],v=grid[r][c];
+    el.textContent=v?v:"";
+    el.className="sd"+(fixed[r][c]?" fix":"")+(sel===k?" sel":"")+
+      ((!fixed[r][c]&&v&&!okAt(grid,r,c,v))?" err":"")+
+      (sel>=0&&_hl(r,c)?" hl":"")+
+      ((r%3===2&&r!==8?" blk":"")+(c%3===2&&c!==8?" blk":""));
+  }
+}
+var cells=[];
+function _hl(r,c){
+  var sr=Math.floor(sel/9),sc=sel%9;
+  if(r===sr||c===sc)return true;
+  if(Math.floor(r/3)===Math.floor(sr/3)&&Math.floor(c/3)===Math.floor(sc/3))return true;
+  return false;
+}
+function fill(n){
+  if(sel<0||done)return;
+  var r=Math.floor(sel/9),c=sel%9;
+  if(fixed[r][c])return;
+  grid[r][c]=n;
+  render();
+  checkWin();
+}
+function erase(){fill(0);}
+function checkWin(){
+  for(var r=0;r<9;r++)for(var c=0;c<9;c++){
+    if(grid[r][c]===0||!okAt(grid,r,c,grid[r][c]))return;
+  }
+  done=true;
+  if(timer){clearInterval(timer);timer=null;}
+  if(window.SFX)window.SFX.win();msgEl.textContent="解出来了！用时 "+secs+" 秒";
+}
+function startTimer(){
+  if(timer)clearInterval(timer);
+  secs=0;timerEl.textContent="0";
+  timer=setInterval(function(){secs++;timerEl.textContent=secs;},1000);
+}
+function newGame(){
+  if(timer)clearInterval(timer);
+  done=false;sel=-1;
+  grid=newPuzzle();
+  fixed=[];
+  for(var r=0;r<9;r++){fixed.push([]);for(var c=0;c<9;c++)fixed[r].push(grid[r][c]!==0);}
+  lvEl.textContent=DIFFN[diff];
+  msgEl.textContent="点格子选中，点数字填入 · 数字键也行";
+  render();startTimer();
+}
+function buildCells(){
+  boardEl.innerHTML="";cells=[];
+  for(var r=0;r<9;r++)for(var c=0;c<9;c++){
+    var d=document.createElement("div");
+    d.className="sd";
+    d.dataset.k=r*9+c;
+    cells.push(d);
+    boardEl.appendChild(d);
+  }
+  boardEl.addEventListener("click",function(e){
+    if(!e.target.classList.contains("sd"))return;
+    sel=+e.target.dataset.k;
+    var sr=Math.floor(sel/9),sc=sel%9;
+    if(fixed[sr][sc])sel=sel;   // 固定格也可选（看提示），但不能填
+    render();
+  });
+}
+document.querySelector(".numpad").addEventListener("click",function(e){
+  var n=e.target.getAttribute("data-n");
+  if(n){fill(+n);return;}
+  if(e.target.id==="erase")erase();
+});
+var lvb=document.querySelectorAll(".lv button");
+for(var b=0;b<lvb.length;b++){
+  lvb[b].addEventListener("click",function(){
+    diff=this.getAttribute("data-d");
+    for(var j=0;j<lvb.length;j++)lvb[j].classList.toggle("on",lvb[j]===this);
+    newGame();
+  });
+}
+document.addEventListener("keydown",function(e){
+  if(e.key>="1"&&e.key<="9"){fill(+e.key);e.preventDefault();}
+  else if(e.key==="Backspace"||e.key==="Delete"||e.key==="0"){erase();e.preventDefault();}
+  else if(e.key==="ArrowLeft"&&sel>=0){sel=Math.floor(sel/9)*9+Math.max(0,sel%9-1);render();e.preventDefault();}
+  else if(e.key==="ArrowRight"&&sel>=0){sel=Math.floor(sel/9)*9+Math.min(8,sel%9+1);render();e.preventDefault();}
+  else if(e.key==="ArrowUp"&&sel>=0){sel=Math.max(0,sel-9);render();e.preventDefault();}
+  else if(e.key==="ArrowDown"&&sel>=0){sel=Math.min(80,sel+9);render();e.preventDefault();}
+  else if(e.key==="r"||e.key==="R"){newGame();}
+});
+buildCells();
+newGame();
+})();
+</script>
+</body>
+</html>

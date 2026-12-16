@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数织 Nonogram — 小游戏合集</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f6;color:#1b1b1e;font:16px/1.6 -apple-system,"Segoe UI",system-ui,"Microsoft YaHei",sans-serif;text-align:center}
+.top{padding:14px}
+.top a{color:#2f5596;text-decoration:none;font-size:14px}
+h1{font-size:20px;margin:10px 0 6px}
+.info{color:#55555c;font-size:14px;margin:6px 0 10px}
+#gridwrap{display:inline-block;position:relative;background:#fff;border:1px solid #d9d9dd;border-radius:10px;padding:8px}
+#ng{display:inline-grid;grid-template-columns:repeat(10,34px);gap:1px;background:#c9c9ce;border:2px solid #1b1b1e}
+.nc{width:34px;height:34px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#1b1b1e;user-select:none;-webkit-user-select:none}
+.nc.fill{background:#1b1b1e}
+.nc.mark{color:#E53935}
+.nc.err{background:#fdecea}
+.clue-l{position:absolute;right:100%;top:8px;display:grid;grid-template-columns:repeat(10,0);height:340px}
+.msg{min-height:24px;color:#2f5596;font-weight:600;margin:12px 0 4px}
+.tip{color:#6b6b70;font-size:13px;margin-top:6px}
+button.act{font:inherit;padding:7px 20px;border:1px solid #c9c9ce;background:#fff;border-radius:7px;cursor:pointer;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">← 小游戏合集</a></div>
+<h1>数织 Nonogram</h1>
+<p class="info">10×10 逻辑涂色 · 已涂 <b id="filled">0</b>/100 · 错涂 <b id="errors">0</b></p>
+<span id="__msel" data-win="NONO_N" data-reload="1" style="display:block;margin:7px 0 9px"><button data-v="8" class="on">8×8</button><button data-v="10">10×10</button><button data-v="12">12×12</button><button data-v="15">15×15</button></span>
+<script>
+(function(){
+"use strict";
+var box=document.getElementById("__msel");if(!box)return;
+var W=(box.getAttribute("data-win")||"").split(",");
+var key="md_"+(location.pathname.split("/").pop()||"x")+"_"+W.join("_");
+var loaded=null;
+function apply(v,user){
+  var vals=String(v).split(",");
+  for(var i=0;i<W.length&&i<vals.length;i++){
+    var raw=vals[i],x=parseFloat(raw);
+    window[W[i]]=isNaN(x)?raw:x;
+  }
+  var bs=box.querySelectorAll("button");
+  for(var j=0;j<bs.length;j++)bs[j].classList.toggle("on",bs[j].getAttribute("data-v")===String(v));
+  try{localStorage.setItem(key,String(v));}catch(e){}
+  try{window.dispatchEvent(new Event("modechange"));}catch(e){}
+  if(user&&box.getAttribute("data-reload")&&String(v)!==String(loaded)){
+    loaded=String(v);
+    try{location.reload();}catch(e){}
+  }
+}
+box.addEventListener("click",function(e){
+  var b=e.target;if(!b.getAttribute||!b.getAttribute("data-v"))return;
+  apply(b.getAttribute("data-v"),true);
+});
+var saved=null;try{saved=localStorage.getItem(key);}catch(e){}
+var fb=box.querySelector("button");
+loaded=saved||(fb?fb.getAttribute("data-v"):"");
+apply(loaded,false);
+})();
+</script>
+<p class="tip" style="margin-top:0">换尺寸自动生成新图</p><div id="gridwrap"><div id="ng"></div></div>
+<p class="msg" id="msg">点一下涂黑，再点取消 · 长按标 ×</p>
+<button class="act" id="reset">新题</button>
+<button class="act" id="hint">提示（高亮下一处该涂）</button>
+<p class="tip">行/列数字 = 连续黑格的长度和顺序（空一格隔开）· 右键/长按标 × 排除 · 涂满即胜，错涂计数 · 手机长按标叉</p>
+<script src="sfx.js"></script>
+<script>
+(function(){
+"use strict";
+var N=(window.NONO_N||10);
+var ng=document.getElementById("ng");
+var msgEl=document.getElementById("msg"),filledEl=document.getElementById("filled"),errEl=document.getElementById("errors");
+var sol,mark,fixCell,mode,errors,win,cells,down,longFired,downIdx;
+
+function bestKey(){return "nono_best";}
+function loadBest(){var v=null;try{v=parseInt(localStorage.getItem(bestKey())||"",10);}catch(e){}return v||0;}
+function saveBest(t){
+  var v=loadBest();
+  if(!v||t<v){try{localStorage.setItem(bestKey(),String(t));}catch(e){}}
+}
+function showBest(){var v=loadBest();msgEl.textContent=v?("最快 "+v+" 秒 · 点格子涂黑，长按/右键标 ×"):"点格子涂黑，长按/右键标 ×";}
+function rowClues(arr){
+  var out=[],run=0;
+  for(var i=0;i<N;i++){if(arr[i]){run++;}else{if(run){out.push(run);run=0;}}}
+  if(run)out.push(run);
+  return out.length?out:[0];
+}
+function colClue(c){
+  var a=[];for(var r=0;r<N;r++)a.push(sol[r][c]?1:0);
+  return rowClues(a);
+}
+function gen(){
+  // 随机图案：保证行/列线索有信息（简单随机黑格 + 连通种子）
+  do{
+    sol=[];
+    for(var r=0;r<N;r++){var row=[];for(var c=0;c<N;c++)row.push(Math.random()<0.45);sol.push(row);}
+  }while(sparse());
+}
+function sparse(){
+  var f=0;for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(sol[r][c])f++;
+  var t=N*N;return f<t*0.3||f>t*0.7;
+}
+function renderClues(){
+  // 线索放在格子上（行左列上，用格内文字代替独立区，简单可靠）
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var el=cells[r*N+c];
+    el.textContent="";
+    el.classList.remove("fill","mark","err");
+  }
+}
+function fillCount(){
+  var f=0;
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(fixCell[r*N+c])f++;
+  filledEl.textContent=f;
+  return f;
+}
+function checkWin(){
+  var ok=true;
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    if(fixCell[r*N+c]!==sol[r][c]){ok=false;}
+  }
+  if(ok){
+    win=true;
+    var t=loadBest();
+    var now=startT?Math.round((Date.now()-startT)/1000):0;
+    saveBest(now);
+    if(window.SFX)window.SFX.win();msgEl.textContent="解出来了！用时 "+now+" 秒"+(now<=t||!t?"（新纪录）":"")+" · 点「新题」";
+  }
+}
+function showCell(r,c){
+  var el=cells[r*N+c],k=r*N+c;
+  el.classList.toggle("fill",!!fixCell[k]);
+  var m=mark[k];
+  el.classList.toggle("mark",!!m&&!fixCell[k]);
+  el.textContent=fixCell[k]?"":(m?"×":"");
+  var wrong=(fixCell[k]&&!sol[r][c]);
+  el.classList.toggle("err",wrong);
+}
+var startT=0;
+function tap(r,c){
+  if(win)return;
+  if(!startT)startT=Date.now();
+  var k=r*N+c;
+  if(mode==="mark"){mark[k]=!mark[k];showCell(r,c);return;}
+  if(fixCell[k]){fixCell[k]=false;showCell(r,c);fillCount();return;}
+  // 涂黑
+  fixCell[k]=true;mark[k]=false;
+  if(!sol[r][c]){errors++;errEl.textContent=errors;}
+  showCell(r,c);fillCount();checkWin();
+}
+function build(){
+  gen();
+  fixCell=[];mark=[];cells=[];errors=0;win=false;startT=0;mode="fill";
+  errEl.textContent="0";filledEl.textContent="0";
+  ng.style.gridTemplateColumns="repeat("+N+",34px)";
+  ng.innerHTML="";
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var el=document.createElement("div");
+    el.className="nc";
+    el.dataset.r=r;el.dataset.c=c;
+    cells.push(el);
+    ng.appendChild(el);
+    fixCell.push(false);mark.push(false);
+  }
+  // 线索渲染：把行列线索叠在四周边框上方 —— 用 title 提示 + 顶部 clue 行
+  renderClueBar();
+  showBest();
+}
+function renderClueBar(){
+  // 行线索：格子左侧浮出（悬停 title）+ 列线索顶部条
+  var w=document.getElementById("gridwrap");
+  var old1=document.getElementById("clueTop"),old2=document.getElementById("clueLeft");
+  if(old1)old1.remove();
+  if(old2)old2.remove();
+  var top=document.createElement("div");
+  top.id="clueTop";
+  top.style.cssText="display:grid;grid-template-columns:repeat("+N+",34px);gap:1px;margin-bottom:6px;font-size:11px;color:#55555c";
+  for(var c=0;c<N;c++){
+    var d=document.createElement("div");
+    var col=[];for(var r=0;r<N;r++)col.push(sol[r][c]?1:0);
+    d.textContent=rowClues(col).join(",");
+    d.style.cssText="text-align:center;line-height:1.2";
+    top.appendChild(d);
+  }
+  var left=document.createElement("div");
+  left.id="clueLeft";
+  left.style.cssText="position:absolute;right:calc(100% + 10px);top:10px;font-size:12px;color:#55555c;text-align:right;width:64px;line-height:34px";
+  for(r=0;r<N;r++){
+    var ld=document.createElement("div");
+    ld.textContent=rowClues(sol[r].map(function(v){return v?1:0;})).join(",");
+    left.appendChild(ld);
+  }
+  w.appendChild(top);
+  w.appendChild(left);
+}
+// 触摸/点击
+ng.addEventListener("click",function(e){
+  var el=e.target;
+  if(!el.dataset||el.dataset.r===undefined)return;
+  if(longFired){longFired=false;return;}
+  tap(+el.dataset.r,+el.dataset.c);
+});
+ng.addEventListener("contextmenu",function(e){
+  e.preventDefault();
+  var el=e.target;
+  if(!el.dataset||el.dataset.r===undefined)return;
+  var k=(+el.dataset.r)*N+(+el.dataset.c);
+  if(win)return;
+  mark[k]=!mark[k];showCell(+el.dataset.r,+el.dataset.c);
+});
+ng.addEventListener("touchstart",function(e){
+  var el=e.target;
+  if(!el.dataset||el.dataset.r===undefined)return;
+  downIdx=[+el.dataset.r,+el.dataset.c];longFired=false;
+  down=setTimeout(function(){
+    if(!downIdx||win)return;
+    longFired=true;
+    var k=downIdx[0]*N+downIdx[1];
+    mark[k]=!mark[k];showCell(downIdx[0],downIdx[1]);
+  },420);
+},{passive:true});
+ng.addEventListener("touchend",function(){if(down){clearTimeout(down);down=null;}});
+ng.addEventListener("touchmove",function(){if(down){clearTimeout(down);down=null;}});
+document.getElementById("reset").addEventListener("click",build);
+document.getElementById("hint").addEventListener("click",function(){
+  if(win)return;
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var k=r*N+c;
+    if(sol[r][c]&&!fixCell[k]){
+      msgEl.textContent="该涂 第"+(r+1)+"行 第"+(c+1)+"列（黑）";
+      cells[k].style.outline="3px solid #4fc3f7";
+      cells[k].style.outlineOffset="-3px";
+      setTimeout(function(kk){return function(){cells[kk].style.outline="";cells[kk].style.outlineOffset="";};}(k),2500);
+      return;
+    }
+  }
+  msgEl.textContent="都涂完了？检查有没有错涂";
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="m"||e.key==="M"){mode=mode==="fill"?"mark":"fill";msgEl.textContent=mode==="mark"?"标 × 模式（点=标叉）":"涂黑模式（点=涂）";}
+  if(e.key==="r"||e.key==="R")build();
+});
+build();
+})();
+</script>
+</body>
+</html>
